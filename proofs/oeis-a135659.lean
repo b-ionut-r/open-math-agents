@@ -1,21 +1,10 @@
 import OMAStatements.S_oeis_a135659
 
-private theorem pow_residues (n : ℕ) :
-    2 ^ (n + 3) % 24 = 8 ∨ 2 ^ (n + 3) % 24 = 16 := by
-  induction n with
-  | zero => decide
-  | succ n ih =>
-    rw [show n + 1 + 3 = n + 3 + 1 by omega, Nat.pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> simp [h]
-
 theorem OMA.solution : type_of% @OMA.S_oeis_a135659.main := by
   rintro m hm ⟨p, rfl⟩ h
-  rcases p with _ | _ | _ | p <;> try omega
-  change 3 < 2 ^ (p + 3) - 1 at h
-  rcases pow_residues p with h₈ | h₁₆
-  · refine ⟨(2 ^ (p + 3) - 1) / 24, ?_⟩
-    change 2 ^ (p + 3) - 1 = 24 * ((2 ^ (p + 3) - 1) / 24) + 7
-    omega
-  · have hd : 3 ∣ 2 ^ (p + 3) - 1 := by omega
-    have := hm.eq_one_or_self_of_dvd 3 hd
-    omega
+  obtain _ | _ | _ | p := p <;> try omega
+  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three (n := p) (m := 2)
+  have := hm.eq_one_or_self_of_dvd 3
+  rw [show 2 ^ (p + 1 + 1 + 1) = 2 ^ p * 8 by ring] at *
+  have : 2 ^ p % 3 = 1 := by omega
+  exact ⟨(2 ^ p * 8 - 1) / 24, by unfold OMA.S_oeis_a135659.a; omega⟩
