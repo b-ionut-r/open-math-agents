@@ -1,28 +1,9 @@
 import OMAStatements.S_mo_371412
-import Mathlib
 
-open OMA.S_mo_371412
-
-lemma mo371412_perm_eq_det {n : ℕ} (N : Matrix (Fin n) (Fin n) (ZMod 2)) :
-    N.permanent = N.det := by
-  rw [Matrix.det_apply, Matrix.permanent]
-  refine Finset.sum_congr rfl (fun σ _ => ?_)
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h
-  · rw [h, one_smul]
-  · rw [h, Units.neg_smul, one_smul, ZMod.neg_eq_self_mod_two]
-
-theorem OMA.solution : type_of% @OMA.S_mo_371412.main := by
-  intro n M k hk hMk hp
-  have hdet : IsUnit M.det := by
-    have h : M.det ^ k = 1 := by rw [← Matrix.det_pow, hMk, Matrix.det_one]
-    exact IsUnit.of_pow_eq_one h (by omega)
-  have hpm : (M.map (Int.castRingHom (ZMod 2))).permanent =
-      Int.castRingHom (ZMod 2) M.permanent := by
-    simp [Matrix.permanent, map_sum, map_prod]
-  have hdm : (M.map (Int.castRingHom (ZMod 2))).det = Int.castRingHom (ZMod 2) M.det :=
-    (RingHom.map_det _ _).symm
-  have key := mo371412_perm_eq_det (M.map (Int.castRingHom (ZMod 2)))
-  rw [hpm, hdm, hp] at key
-  rcases Int.isUnit_iff.mp hdet with h | h
-  · rw [h] at key; simp at key
-  · rw [h] at key; revert key; decide
+theorem OMA.solution : type_of% @OMA.S_mo_371412.main := fun n M k hk hM hp => by
+  have : (M.permanent : ZMod 2) = M.det := by
+    simp only [Matrix.det_apply, Matrix.permanent, Int.cast_sum, Units.smul_def, Int.cast_mul]
+    refine Finset.sum_congr rfl fun σ _ => ?_
+    rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h, ZMod.neg_eq_self_mod_two]
+  rcases Int.isUnit_iff.1 (IsUnit.of_pow_eq_one (a := M.det) (by rw [← Matrix.det_pow, hM, Matrix.det_one])
+    (by omega : k ≠ 0)) with h | h <;> simp [hp, h] at this
