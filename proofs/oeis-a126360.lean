@@ -44,25 +44,11 @@ theorem solution_main :
     rw [show m + 4 - 1 = m + 3 by omega, show m + 4 - 2 = m + 2 by omega,
       show m + 4 - 3 = m + 1 by omega]
     exact a_rec m
-  · ext k
-    have hd : denominator * generating =
-        X ^ 3 * generating + C (3 : ℤ) * (X ^ 2 * generating) - C (4 : ℤ) * (X ^ 1 * generating) +
-          generating := by
-      simp only [denominator]; ring
-    rw [hd]
-    simp only [map_add, map_sub, coeff_C_mul, coeff_X_pow_mul', generating, coeff_mk,
-      numerator, coeff_X_pow, coeff_C, coeff_X, coeff_one, map_neg]
-    match k with
-    | 0 => simp [a0]
-    | 1 => simp [a0, a1]
-    | 2 => simp [a0, a1, a2]
-    | 3 => simp [a0, a1, a2, a3]
-    | m + 4 =>
-      simp only [show m + 4 - 3 = m + 1 by omega, show m + 4 - 2 = m + 2 by omega,
-        show m + 4 - 1 = m + 3 by omega]
-      rw [a_rec m]
-      simp
-      ring
+  · simp only [denominator, numerator, generating, map_ofNat]
+    ring_nf
+    ext n
+    rcases n with _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X,
+      ← map_ofNat C, coeff_mul_C, coeff_X_pow_mul', -eq_intCast, a_rec, a0, a1, a2, a3] <;> ring
 
 end OMA.S_oeis_a126360
 
