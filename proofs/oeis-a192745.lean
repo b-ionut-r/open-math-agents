@@ -18,20 +18,8 @@ open Polynomial OMA.S_oeis_a192745
 private noncomputable def modulus : ℤ[X] := X ^ 2 - X - 1
 
 /-- The divisor has degree two and leading coefficient one. -/
-private lemma modulus_spec : modulus.Monic ∧ modulus.degree = 2 := by
-  have h : (X + 1 : ℤ[X]).degree = 1 := by
-    simpa using (degree_X_add_C (1 : ℤ))
-  rw [modulus, sub_sub]
-  constructor
-  · apply monic_X_pow_sub
-    rw [h]
-    decide
-  · calc
-      _ = (X ^ 2 : ℤ[X]).degree := degree_sub_eq_left_of_degree_lt (by
-        rw [h, degree_X_pow]
-        decide)
-      _ = 2 := degree_X_pow 2
-
+private lemma modulus_spec : modulus.Monic ∧ modulus.degree = 2 :=
+  ⟨by unfold modulus; monicity!, by unfold modulus; compute_degree!⟩
 /-- The coefficient of X in the remainder of this combination vanishes. -/
 private lemma combination (k : ℕ) :
     ((p (k + 3) - ((k : ℤ) + 3) • p (k + 2) +
