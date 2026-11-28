@@ -31,8 +31,8 @@ lemma a_val (n : ℕ) (hn : 2 ≤ n) : a n = 10 * a (n - 1) + 1 := by
 
 end Aux
 
+open PowerSeries OMA.S_oeis_a267623 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a267623.main := by
-  open OMA.S_oeis_a267623 in
   have a0 : a 0 = 1 := by
     show column 1 = 1
     simp [column, bit, state, initial]
@@ -42,31 +42,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267623.main := by
     show 10 * (10 * 0 + bit (state 0 0)) + bit (state 1 0) = 10
     rw [this]
     simp [bit, state, initial]
+  have r (k : ℕ) : a (k + 2) = 10 * a (k + 1) + 1 := by simpa using a_val (k + 2) (by omega)
   refine ⟨fun n hn => ?_, ?_⟩
-  · have h1 := a_val (n - 1) (by omega)
-    have h2 : n - 1 - 1 = n - 2 := by omega
-    rw [h2] at h1
-    have h3 := a_val n (by omega)
-    push_cast [h3, h1] at *
-    omega
-  · ext n
-    have hm : series * ((1 - PowerSeries.X) * (1 - 10 * PowerSeries.X)) =
-        series - PowerSeries.C (11 : ℤ) * (series * PowerSeries.X ^ 1) + PowerSeries.C (10 : ℤ) * (series * PowerSeries.X ^ 2) := by
-      simp only [map_ofNat]; ring
-    rw [hm]
-    simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow', series, PowerSeries.coeff_mk,
-      PowerSeries.coeff_one, PowerSeries.coeff_X, PowerSeries.coeff_X_pow]
-    rcases n with _ | _ | _ | m
-    · simp [a0]
-    · simp [a1, a0]
-    · have : a 2 = 101 := by
-        have := a_val 2 (by norm_num)
-        simpa [a1] using this
-      simp [this, a1, a0]
-    · have h1 := a_val (m + 3) (by omega)
-      have h2 := a_val (m + 2) (by omega)
-      simp only [show m + 3 - 1 = m + 2 by omega] at h1
-      simp only [show m + 2 - 1 = m + 1 by omega] at h2
-      simp [h1, h2, show m + 3 - 2 = m + 1 by omega]
-      push_cast
-      ring
+  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
+    simp [r]
+    ring
+  · simp only [series, map_ofNat]
+    ring_nf
+    ext n
+    rcases n with _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, -eq_intCast, r, a0, a1] <;> ring
