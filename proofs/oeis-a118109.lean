@@ -116,34 +116,15 @@ private theorem row_floor (n : ℕ) :
 
 open PowerSeries
 
-private theorem series :
-    PowerSeries.mk (fun n => (a n : ℚ)) * ((1 - X) * (1 + X) * (1 - 100 * X) * (1 + 100 * X)) = 1 + 111 * X := by
-  let F := PowerSeries.mk (fun n => (a n : ℚ))
-  change F * _ = _
-  have poly : F * ((1 - X) * (1 + X) * (1 - 100 * X) * (1 + 100 * X)) = F - (10001 : ℕ) • (F * X ^ 2) + (10000 : ℕ) • (F * X ^ 4) := by
-    simp only [nsmul_eq_mul]
-    ring
-  rw [poly, show (111 : ℚ⟦X⟧) * X = (111 : ℕ) • X by simp [nsmul_eq_mul]]
-  ext n
-  simp only [map_add, map_sub, map_nsmul, coeff_one, coeff_X, coeff_mul_X_pow', F, coeff_mk]
-  simp only [nsmul_eq_mul]
-  have a2 := append_four 0
-  have a3 := append_four 1
-  rw [start_zero] at a2
-  rw [start_one] at a3
-  norm_num [suffix] at a2 a3
-  by_cases h : n < 4
-  · interval_cases n <;> norm_num [start_zero, start_one, a2, a3]
-  · have hr := rec_four (n - 4)
-    rw [show n - 4 + 4 = n by omega, show n - 4 + 2 = n - 2 by omega] at hr
-    simp only [if_pos (show 2 ≤ n by omega), if_pos (show 4 ≤ n by omega),
-      if_neg (show n ≠ 0 by omega), if_neg (show n ≠ 1 by omega), mul_zero, add_zero]
-    exact_mod_cast (by linarith [hr] : a n - 10001 * a (n - 2) + 10000 * a (n - 4) = 0)
-
 end Rule54Rows
 
+open PowerSeries Rule54Rows OMA.S_oeis_a118109 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a118109.main := by
-  refine ⟨?_, Rule54Rows.series, Rule54Rows.row_floor⟩
-  intro n hn
-  have h := Rule54Rows.rec_four (n - 4)
-  rwa [show n - 4 + 4 = n by omega, show n - 4 + 2 = n - 2 by omega] at h
+  have a2 : a 2 = 10001 := by decide
+  have a3 : a 3 = 1110111 := by decide
+  refine ⟨fun n hn => ?_, ?_, row_floor⟩
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
+    simp [rec_four]
+  · ring_nf
+    ext n
+    rcases n with _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, rec_four, start_zero, start_one, a2, a3] <;> ring
