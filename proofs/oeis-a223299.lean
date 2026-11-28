@@ -55,21 +55,13 @@ private lemma initial : a 0 = 0 ∧ a 1 = 36 ∧ a 2 = 324 := by decide +kernel
 
 private lemma series :
     (1 - 11*X + 12*X^2) * (mk (fun n => (a n : ℚ))) = 36*X*(1-2*X) := by
-  let F := mk (fun n => (a n : ℚ))
-  have h : F - C (11:ℚ)*(F*X) + C (12:ℚ)*((F*X)*X) =
-      C (36:ℚ)*X - C (72:ℚ)*X^2 := by
-    ext k
-    by_cases hk : k ≤ 2
-    · interval_cases k <;> norm_num [F, coeff_C_mul, coeff_succ_mul_X, coeff_X, coeff_X_pow,
-        coeff_zero_eq_constantCoeff, initial.1, initial.2.1, initial.2.2]
-    · obtain ⟨j, rfl⟩ : ∃ j, k = j+3 := ⟨k-3, by omega⟩
-      have hr : (a (j+3) : ℚ) + 12*(a (j+1) : ℚ) = 11*(a (j+2) : ℚ) := by
-        exact_mod_cast recurrence j
-      simp [F, coeff_C_mul, coeff_succ_mul_X, coeff_X_pow]
-      linarith
-  change (1 - 11*X + 12*X^2) * F = _
-  simp only [map_ofNat] at h
-  linear_combination h
+  have r (k : ℕ) : (a (k + 3) : ℚ) = 11 * a (k + 2) - 12 * a (k + 1) := by
+    have h := congrArg (Nat.cast : ℕ → ℚ) (recurrence k)
+    push_cast at h
+    linarith
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, r, initial] <;> ring
 
 private lemma power_rec (z : ℝ) (hz : z^2+12=11*z) (n : ℕ) :
     z^(n+3)+12*z^(n+1)=11*z^(n+2) := by
