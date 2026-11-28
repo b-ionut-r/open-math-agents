@@ -1,46 +1,18 @@
 import OMAStatements.S_oeis_a180195
+import Mathlib
 
--- Cornelius Lytollis (@con123-gif), assisted by ChatGPT.
--- Original conjectures credited to R. J. Mathar.
-
-namespace A180195Certificate
-
-open OMA.S_oeis_a180195
-
-lemma adjacent (n : ℕ) : a (n + 1) + a n = b (n + 1) := by
-  simp only [a, Finset.sum_range_succ, pow_succ]
-  rcases neg_one_pow_eq_or ℤ n with h | h <;> simp [h] <;> ring
-
-lemma b_succ (n : ℕ) :
-    b (n + 1) = (Nat.factorial n : ℤ) * ((n : ℤ)^2 + (n : ℤ) + 1) := by
-  simp only [b, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
-  ring
-
-lemma b_recurrence (n : ℕ) :
-    b (n + 3) - ((n : ℤ) + 5) * b (n + 2) +
-      ((n : ℤ) + 1) * b (n + 1) = 0 := by
-  rw [b_succ (n + 2), b_succ (n + 1), b_succ n]
-  simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-  ring
-
-lemma shifted_recurrence (n : ℕ) :
-    a (n + 3) - ((n : ℤ) + 4) * a (n + 2) - 4 * a (n + 1) +
-      ((n : ℤ) + 1) * a n = 0 := by
-  have h1 := adjacent (n + 2)
-  have h2 := adjacent (n + 1)
-  have h3 := adjacent n
-  have hb := b_recurrence n
-  linear_combination h1 - ((n : ℤ) + 5) * h2 + ((n : ℤ) + 1) * h3 + hb
-
-end A180195Certificate
-
+open OMA.S_oeis_a180195 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a180195.main := by
+  have d (n : ℕ) : a (n + 1) + a n = b (n + 1) := by
+    simp only [a, Finset.sum_range_succ, pow_succ]
+    rcases neg_one_pow_eq_or ℤ n with h | h <;> simp [h] <;> ring
   intro n hn
-  let m := n - 3
-  have hn0 : n = m + 3 := by omega
-  have hn1 : n - 1 = m + 2 := by omega
-  have hn2 : n - 2 = m + 1 := by omega
-  have hn3 : n - 3 = m := rfl
-  rw [hn1, hn2, hn3, hn0]
-  push_cast
-  linear_combination A180195Certificate.shifted_recurrence m
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
+  have h2 := d (m + 2)
+  have h1 := d (m + 1)
+  have h0 := d m
+  simp only [b, Nat.add_sub_cancel, Nat.factorial_succ] at h0 h1 h2
+  simp only [show m + 3 - 1 = m + 2 by omega, show m + 3 - 2 = m + 1 by omega,
+    show m + 3 - 3 = m by omega]
+  push_cast at *
+  linear_combination h2 - ((m : ℤ) + 5) * h1 + ((m : ℤ) + 1) * h0
