@@ -175,37 +175,22 @@ theorem recurrence (n : ℕ) (hn : 3 < n) : (a n : ℤ) = 101 * a (n - 1) - 100 
   omega
 
 theorem gf_mul : A * ((1 - X) * (1 - 100 * X)) = 1 - 100 * X + 1010 * X ^ 2 - 900 * X ^ 3 := by
-  have hD : A * ((1 - X) * (1 - 100 * X)) = A - C 101 * (A * X ^ 1) + C 100 * (A * X ^ 2) := by
-    simp only [map_ofNat]
-    ring
-  have hN : (1 - 100 * X + 1010 * X ^ 2 - 900 * X ^ 3 : ℚ⟦X⟧) =
-      C 1 * X ^ 0 - C 100 * X ^ 1 + C 1010 * X ^ 2 - C 900 * X ^ 3 := by
-    simp only [map_one, map_ofNat]
-    ring
-  rw [hD, hN]
-  ext m
-  simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', A, coeff_mk]
-  rcases Nat.lt_or_ge m 4 with hm | hm
-  · have e2 : (a 2 : ℚ) = 1011 := by
-      have := a_int 2 le_rfl; norm_num at this
-      have : (a 2 : ℤ) = 1011 := by linarith
-      exact_mod_cast this
-    have e3 : (a 3 : ℚ) = 101111 := by
-      have := a_int 3 (by norm_num); norm_num at this
-      have : (a 3 : ℤ) = 101111 := by linarith
-      exact_mod_cast this
-    interval_cases m <;> norm_num [a0, a1, e2, e3]
-  · have hr := recurrence m (by omega)
-    have hq : (a m : ℚ) = 101 * a (m - 1) - 100 * a (m - 2) := by exact_mod_cast hr
-    have h1 : 1 ≤ m := by omega
-    have h2 : 2 ≤ m := by omega
-    have h3 : 3 ≤ m := by omega
-    have k0 : m - 0 ≠ 0 := by omega
-    have k1 : m - 1 ≠ 0 := by omega
-    have k2 : m - 2 ≠ 0 := by omega
-    have k3 : m - 3 ≠ 0 := by omega
-    simp only [h1, h2, h3, Nat.zero_le, k0, k1, k2, k3, coeff_C, if_true, if_false, hq]
-    ring
+  have r (k : ℕ) : (a (k + 4) : ℚ) = 101 * a (k + 3) - 100 * a (k + 2) := by
+    have h := recurrence (k + 4) (by omega)
+    simp at h
+    exact_mod_cast h
+  have e2 : (a 2 : ℚ) = 1011 := by
+    have := a_int 2 le_rfl; norm_num at this
+    have : (a 2 : ℤ) = 1011 := by linarith
+    exact_mod_cast this
+  have e3 : (a 3 : ℚ) = 101111 := by
+    have := a_int 3 (by norm_num); norm_num at this
+    have : (a 3 : ℤ) = 101111 := by linarith
+    exact_mod_cast this
+  simp only [A]
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, r, a0, a1, e2, e3] <;> ring
 
 theorem proof : Conjecture := by
   refine ⟨recurrence, ?_⟩
