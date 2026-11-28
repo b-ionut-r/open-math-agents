@@ -16,23 +16,16 @@ lemma certificate (x : Fin 39) (y : Fin 36) (hx : 0 < x.val) (hy : 0 < y.val)
 lemma missing (p x y : ℕ) (hp : p.Prime) (hr : p % 6 = 1) (hx : 0 < x) (hy : 0 < y)
     (eqn : 445466268731 = p + 2 ^ x + 7 * 2 ^ y) : False := by
   have bx : x < 39 := by
-    by_contra! h
-    have t : 2 ^ 39 ≤ (2:ℕ) ^ x := Nat.pow_le_pow_right (by decide) h
-    norm_num at t
-    omega
+    by_contra! h; have : 2 ^ 39 ≤ 2 ^ x := Nat.pow_le_pow_right (by decide) h; omega
   have by' : y < 36 := by
     by_contra! h
-    have t : 2 ^ 36 ≤ (2:ℕ) ^ y := Nat.pow_le_pow_right (by decide) h
-    have lo : 481036337152 ≤ 7 * 2 ^ y := by exact Nat.mul_le_mul_left 7 t
-    have upper : 7 * 2 ^ y ≤ 445466268731 := eqn ▸ Nat.le_add_left _ _
-    exact (by decide : ¬ 481036337152 ≤ 445466268731) (lo.trans upper)
+    have : 2 ^ 36 ≤ 2 ^ y := Nat.pow_le_pow_right (by decide) h
+    have : 7 * 2 ^ y ≤ 445466268731 := eqn ▸ Nat.le_add_left _ _
+    omega
   have recover : 445466268731 - 2 ^ x - 7 * 2 ^ y = p := by omega
-  have cert := certificate ⟨x,bx⟩ ⟨y,by'⟩ hx hy (by simpa only [recover] using hr)
-  change factors.any (fun d => decide (1 < d ∧ d < 445466268731 - 2 ^ x - 7 * 2 ^ y ∧
-      (445466268731 - 2 ^ x - 7 * 2 ^ y) % d = 0)) = true at cert
-  rw [recover,List.any_eq_true] at cert
-  obtain ⟨d,_,hd⟩ := cert
-  have ⟨hlo,hhi,hmod⟩ := of_decide_eq_true hd
+  have cert := certificate ⟨x, bx⟩ ⟨y, by'⟩ hx hy (by simpa only [recover] using hr)
+  simp only [recover, List.any_eq_true, decide_eq_true_eq] at cert
+  obtain ⟨d, _, hlo, hhi, hmod⟩ := cert
   exact (hp.eq_one_or_self_of_dvd d (Nat.dvd_of_mod_eq_zero hmod)).elim (by omega) (by omega)
 
 end SunPrimeCounterexample
