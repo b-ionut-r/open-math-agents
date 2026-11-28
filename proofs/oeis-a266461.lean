@@ -151,46 +151,23 @@ theorem keller_even (n : ℕ) (hn : Even n) : a n = 2 ^ (n / 2) := by
 
 theorem gf_mul : A * ((1 - X) * (1 + X) * (1 - 4 * X) * (1 + 4 * X) * (1 - 2 * X ^ 2)) =
     1 + 5 * X - 17 * X ^ 2 + 28 * X ^ 3 + 16 * X ^ 4 - 48 * X ^ 5 := by
-  have hD : A * ((1 - X) * (1 + X) * (1 - 4 * X) * (1 + 4 * X) * (1 - 2 * X ^ 2)) =
-      A - C 19 * (A * X ^ 2) + C 50 * (A * X ^ 4) - C 32 * (A * X ^ 6) := by
-    simp only [map_ofNat]
-    ring
-  have hN : (1 + 5 * X - 17 * X ^ 2 + 28 * X ^ 3 + 16 * X ^ 4 - 48 * X ^ 5 : ℚ⟦X⟧) =
-      C 1 * X ^ 0 + C 5 * X ^ 1 - C 17 * X ^ 2 + C 28 * X ^ 3 + C 16 * X ^ 4 - C 48 * X ^ 5 := by
-    simp only [map_one, map_ofNat]
-    ring
-  rw [hD, hN]
-  ext m
-  simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', A, coeff_mk]
-  rcases Nat.lt_or_ge m 6 with hm | hm
-  · have e0 : (a 0 : ℚ) = 1 := by have := a_even 0; norm_num at this; exact_mod_cast this
-    have e2 : (a 2 : ℚ) = 2 := by have := a_even 1; norm_num at this; exact_mod_cast this
-    have e4 : (a 4 : ℚ) = 4 := by have := a_even 2; norm_num at this; exact_mod_cast this
-    have e1 : (a 1 : ℚ) = 5 := by
-      have := a_odd_int 0; norm_num at this; exact_mod_cast this
-    have e3 : (a 3 : ℚ) = 123 := by
-      have := a_odd_int 1; norm_num at this; exact_mod_cast this
-    have e5 : (a 5 : ℚ) = 2039 := by
-      have := a_odd_int 2; norm_num at this; exact_mod_cast this
-    interval_cases m <;> norm_num [e0, e1, e2, e3, e4, e5]
-  · have hr := recurrence m (by omega)
-    have hq : (a m : ℚ) = 19 * a (m - 2) - 50 * a (m - 4) + 32 * a (m - 6) := by
-      exact_mod_cast hr
-    have h2 : 2 ≤ m := by omega
-    have h4 : 4 ≤ m := by omega
-    have h6 : 6 ≤ m := by omega
-    have h1 : 1 ≤ m := by omega
-    have h3 : 3 ≤ m := by omega
-    have h5 : 5 ≤ m := by omega
-    have k0 : m - 0 ≠ 0 := by omega
-    have k1 : m - 1 ≠ 0 := by omega
-    have k2 : m - 2 ≠ 0 := by omega
-    have k3 : m - 3 ≠ 0 := by omega
-    have k4 : m - 4 ≠ 0 := by omega
-    have k5 : m - 5 ≠ 0 := by omega
-    simp only [h1, h2, h3, h4, h5, h6, Nat.zero_le, k0, k1, k2, k3, k4, k5, coeff_C, if_true,
-      if_false, hq]
-    ring
+  have r (k : ℕ) : (a (k + 6) : ℚ) = 19 * a (k + 4) - 50 * a (k + 2) + 32 * a k := by
+    have h := recurrence (k + 6) (by omega)
+    simp at h
+    exact_mod_cast h
+  have e0 : (a 0 : ℚ) = 1 := by have := a_even 0; norm_num at this; exact_mod_cast this
+  have e2 : (a 2 : ℚ) = 2 := by have := a_even 1; norm_num at this; exact_mod_cast this
+  have e4 : (a 4 : ℚ) = 4 := by have := a_even 2; norm_num at this; exact_mod_cast this
+  have e1 : (a 1 : ℚ) = 5 := by
+    have := a_odd_int 0; norm_num at this; exact_mod_cast this
+  have e3 : (a 3 : ℚ) = 123 := by
+    have := a_odd_int 1; norm_num at this; exact_mod_cast this
+  have e5 : (a 5 : ℚ) = 2039 := by
+    have := a_odd_int 2; norm_num at this; exact_mod_cast this
+  simp only [A]
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, r, e0, e1, e2, e3, e4, e5] <;> ring
 
 theorem proof : Conjecture := by
   refine ⟨recurrence, ?_, keller_odd, keller_even⟩
