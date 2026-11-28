@@ -24,30 +24,10 @@ def g (n : ℕ) : ℚ := if n = 0 then 0 else 2 ^ (1 + n) + 3 ^ (1 + n) + 4 ^ n
 
 theorem key : mk g * ((2 * X - 1) * (3 * X - 1) * (4 * X - 1)) =
     (-X * (144 * X ^ 2 - 102 * X + 17) : ℚ⟦X⟧) := by
-  have e1 : mk g * ((2 * X - 1) * (3 * X - 1) * (4 * X - 1)) =
-      C (24 : ℚ) * (mk g * X ^ 3) - C (26 : ℚ) * (mk g * X ^ 2) + C (9 : ℚ) * (mk g * X ^ 1) -
-        mk g := by
-    rw [map_ofNat C 24, map_ofNat C 26, map_ofNat C 9]
-    ring
-  have e2 : (-X * (144 * X ^ 2 - 102 * X + 17) : ℚ⟦X⟧) =
-      C (102 : ℚ) * X ^ 2 - C (144 : ℚ) * X ^ 3 - C (17 : ℚ) * X ^ 1 := by
-    rw [map_ofNat C 102, map_ofNat C 144, map_ofNat C 17]
-    ring
-  rw [e1, e2]
+  ring_nf
   ext n
-  simp only [map_add, map_sub, coeff_C_mul, coeff_mk, coeff_mul_X_pow', coeff_C]
-  rcases n with _ | _ | _ | _ | n
-  · simp [g]
-  · simp [g]; norm_num
-  · simp [g]; norm_num
-  · simp [g]; norm_num
-  · simp only [show 3 ≤ n + 4 by omega, show 2 ≤ n + 4 by omega, show 1 ≤ n + 4 by omega,
-      show n + 4 - 3 = n + 1 by omega, show n + 4 - 2 = n + 2 by omega,
-      show n + 4 - 1 = n + 3 by omega, if_true, g,
-      show ¬ (n + 4 = 0) by omega, show ¬ (n + 1 = 0) by omega, show ¬ (n + 2 = 0) by omega,
-      show ¬ (n + 3 = 0) by omega, if_false]
-    simp
-    ring
+  rcases n with _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X,
+    ← map_ofNat C, coeff_mul_C, g] <;> ring
 
 end OMAA223906Helpers
 
