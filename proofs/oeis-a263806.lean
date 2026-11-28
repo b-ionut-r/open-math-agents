@@ -97,30 +97,8 @@ private lemma initial157 : a 0=1 ∧ a 1=3 ∧ a 2=7 ∧ a 3=47 ∧ a 4=95 := by
 open PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a263806.main := by
   refine ⟨recurrence157, ?_⟩
-  let F : PowerSeries ℚ := mk (fun n => (a n : ℚ))
-  change F * _ = _
-  have product : F * ((1-X)*(1-2*X)*(1-4*X)*(1+4*X)) =
-      F - 3 • (F*X^1) - 14 • (F*X^2) + 48 • (F*X^3) - 32 • (F*X^4) := by
-    simp only [nsmul_eq_mul]
-    ring
-  have numerator : (1-16*X^2+32*X^3-32*X^4 : PowerSeries ℚ) =
-      1 - 16 • X^2 + 32 • X^3 - 32 • X^4 := by simp only [nsmul_eq_mul, Nat.cast_ofNat]
-  rw [product, numerator]
+  have r (k : ℕ) : a (k + 5) = 3 * a (k + 4) + 14 * a (k + 3) - 48 * a (k + 2) + 32 * a (k + 1) := by
+    simpa using recurrence157 (k + 5) (by omega)
+  ring_nf
   ext n
-  simp only [map_sub, map_add, map_nsmul, coeff_mul_X_pow', F, coeff_mk, coeff_one, coeff_X_pow]
-  simp only [nsmul_eq_mul, Nat.cast_ofNat]
-  by_cases h : 4<n
-  · have h1 : 1≤n := by omega
-    have h2 : 2≤n := by omega
-    have h3 : 3≤n := by omega
-    have h4 : 4≤n := by omega
-    have h0' : n≠0 := by omega
-    have h2' : n≠2 := by omega
-    have h3' : n≠3 := by omega
-    have h4' : n≠4 := by omega
-    simp only [h1,h2,h3,h4,h0',h2',h3',h4',if_true,if_false,mul_zero,sub_zero,add_zero]
-    have hr : (a n : ℚ) = 3*(a (n-1):ℚ)+14*(a (n-2):ℚ)-48*(a (n-3):ℚ)+32*(a (n-4):ℚ) := by
-      exact_mod_cast recurrence157 n h
-    linarith
-  · obtain ⟨h0,h1,h2,h3,h4⟩ := initial157
-    interval_cases n <;> norm_num [h0,h1,h2,h3,h4]
+  rcases n with _ | _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, r, initial157] <;> ring
