@@ -45,13 +45,6 @@ theorem closed (n : ℕ) (_hn : 1 ≤ n) : ((a n : ℤ) : ℂ) =
 
 def c (n : ℕ) : ℤ := if n = 0 then 0 else a n
 
-theorem coeff_mk_mul_X_pow (n k : ℕ) :
-    coeff n (PowerSeries.mk c * X ^ k) = if k ≤ n then c (n - k) else 0 := by
-  rw [coeff_mul_X_pow', coeff_mk]
-
-theorem coeff_at (n k j : ℕ) (h : n = j + k) : coeff n (PowerSeries.mk c * X ^ k) = c j := by
-  rw [coeff_mk_mul_X_pow, if_pos (by omega), show n - k = j by omega]
-
 theorem rec_c (m : ℕ) : c (m + 7) - c (m + 5) - c (m + 3) + c (m + 1) = 0 := by
   simp only [c, a, show m + 7 ≠ 0 by omega, show m + 5 ≠ 0 by omega, show m + 3 ≠ 0 by omega,
     show m + 1 ≠ 0 by omega, ↓reduceIte]
@@ -63,21 +56,8 @@ open PowerSeries OMAA230089Helpers in
 theorem OMA.solution : type_of% @OMA.S_oeis_a230089.main := by
   refine ⟨closed, ?_⟩
   change PowerSeries.mk c * _ = _
+  have r (m : ℕ) : c (m + 7) = c (m + 5) + c (m + 3) - c (m + 1) := by linarith [rec_c m]
+  ring_nf
   ext n
-  have hD : ((X - 1) ^ 2 * (X + 1) ^ 2 * (X ^ 2 + 1) : PowerSeries ℤ) =
-      X ^ 6 - X ^ 4 - X ^ 2 + X ^ 0 := by ring
-  have hN : (-X * (4 * X ^ 5 - X ^ 4 - 2 * X ^ 3 - 2 * X ^ 2 - 2 * X - 1) : PowerSeries ℤ) =
-      X ^ 5 + C 2 * X ^ 4 + C 2 * X ^ 3 + C 2 * X ^ 2 + X ^ 1 - C 4 * X ^ 6 := by
-    rw [map_ofNat C 2, map_ofNat C 4]; ring
-  rw [hD, hN]
-  rcases Nat.lt_or_ge n 7 with h | h
-  · simp only [mul_add, mul_sub, map_add, map_sub, coeff_mk_mul_X_pow, coeff_C_mul, coeff_X_pow]
-    interval_cases n <;> decide
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
-    simp only [mul_add, mul_sub, map_add, map_sub]
-    rw [coeff_at (m + 7) 6 (m + 1) (by omega), coeff_at (m + 7) 4 (m + 3) (by omega),
-      coeff_at (m + 7) 2 (m + 5) (by omega), coeff_at (m + 7) 0 (m + 7) (by omega),
-      coeff_C_mul, coeff_C_mul, coeff_C_mul, coeff_C_mul, coeff_X_pow, coeff_X_pow, coeff_X_pow,
-      coeff_X_pow, coeff_X_pow, coeff_X_pow, if_neg (by omega), if_neg (by omega),
-      if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-    linear_combination rec_c m
+  rcases n with _ | _ | _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X,
+    ← map_ofNat C, coeff_mul_C, coeff_X_pow_mul', -eq_intCast, r] <;> first | ring1 | decide
