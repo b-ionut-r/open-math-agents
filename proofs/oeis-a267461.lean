@@ -101,54 +101,20 @@ theorem closed_form (n : ℕ) (hn : 0 < n) :
       have hm : (n + 1) % 2 = 0 := by omega
       rw [e1] at ih; rw [e2, hm]; push_cast; linear_combination ih
 
-/-- Barker's recurrence. -/
-theorem recurrence (n : ℕ) (hn : 4 < n) :
-    (a n : ℤ) = 2 * a (n - 1) - 2 * a (n - 3) + a (n - 4) := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 5 := ⟨n - 5, by omega⟩
-  rw [show k + 5 - 1 = k + 4 by omega, show k + 5 - 3 = k + 2 by omega,
-    show k + 5 - 4 = k + 1 by omega]
-  have c5 := closed_form (k + 5) (by omega)
-  have c4 := closed_form (k + 4) (by omega)
-  have c2 := closed_form (k + 2) (by omega)
-  have c1 := closed_form (k + 1) (by omega)
-  have p1 : ((-1 : ℤ)) ^ (k + 1) = -(-1) ^ k := by rw [pow_succ]; ring
-  have p2 : ((-1 : ℤ)) ^ (k + 2) = (-1) ^ k := by rw [pow_add]; norm_num
-  have p4 : ((-1 : ℤ)) ^ (k + 4) = (-1) ^ k := by rw [pow_add]; norm_num
-  have p5 : ((-1 : ℤ)) ^ (k + 5) = -(-1) ^ k := by rw [pow_add]; norm_num
-  rw [p5] at c5; rw [p4] at c4; rw [p2] at c2; rw [p1] at c1
-  push_cast at c5 c4 c2 c1 ⊢
-  have h4 : 4 * ((a (k + 5) : ℤ) - (2 * a (k + 4) - 2 * a (k + 2) + a (k + 1))) = 0 := by
-    linear_combination c5 - 2 * c4 + 2 * c2 - c1
-  have := (mul_eq_zero.mp h4).resolve_left (by norm_num)
-  linarith
-
-/-- Barker's g.f. with the denominator cleared: `A(x) (1-x)^3 (1+x) = 2x (1 + x - x^3)`. -/
-theorem gf : mk (fun n => (a n : ℤ)) * ((1 - X) ^ 3 * (1 + X)) =
-    (2 * X * (1 + X - X ^ 3) : PowerSeries ℤ) := by
-  set A : PowerSeries ℤ := mk (fun n => (a n : ℤ)) with hA
-  have hD : A * ((1 - X) ^ 3 * (1 + X)) =
-      A - A * X ^ 1 - A * X ^ 1 + A * X ^ 3 + A * X ^ 3 - A * X ^ 4 := by ring
-  have hN : (2 * X * (1 + X - X ^ 3) : PowerSeries ℤ) =
-      X ^ 1 + X ^ 1 + X ^ 2 + X ^ 2 - X ^ 4 - X ^ 4 := by ring
-  rw [hD, hN]
-  ext n
-  simp only [map_sub, map_add, coeff_mul_X_pow', hA, coeff_mk, coeff_X_pow]
-  have v : (List.range 5).map a = [0, 2, 6, 12, 18] := by
-    have h : ∀ t, 2 ≤ t → white t = t + 2 + t % 2 := white_pattern
-    simp only [List.range_succ, List.range_zero, List.nil_append, List.map_cons, List.map_nil,
-      List.map_append]
-    simp [a, Finset.sum_range_succ, white_zero, white_one, h]
-  simp only [List.map, List.range_succ, List.range_zero, List.nil_append, List.cons_append,
-    List.cons.injEq, List.map_append, List.map_cons, List.map_nil] at v
-  obtain ⟨v0, v1, v2, v3, v4, -⟩ := v
-  rcases Nat.lt_or_ge n 5 with h | h
-  · interval_cases n <;> simp [v0, v1, v2, v3, v4]
-  · have r := recurrence n (by omega)
-    simp only [show 1 ≤ n by omega, show 3 ≤ n by omega, show 4 ≤ n by omega, if_true,
-      show n ≠ 1 by omega, show n ≠ 2 by omega, show n ≠ 4 by omega, if_false]
-    linear_combination r
-
 end OMA.S_oeis_a267461
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a267461.main :=
-  ⟨OMA.S_oeis_a267461.closed_form, OMA.S_oeis_a267461.recurrence, OMA.S_oeis_a267461.gf⟩
+open PowerSeries OMA.S_oeis_a267461 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a267461.main := by
+  have r (k : ℕ) : (a (k + 5) : ℤ) = 2 * a (k + 4) - 2 * a (k + 2) + a (k + 1) := by
+    have := closed_form (k + 5) (by omega)
+    have := closed_form (k + 4) (by omega)
+    have := closed_form (k + 2) (by omega)
+    have := closed_form (k + 1) (by omega)
+    simp [pow_succ] at *
+    linarith
+  refine ⟨closed_form, fun n hn => ?_, ?_⟩
+  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 5 := ⟨n - 5, by omega⟩
+    simp [r]
+  · ring_nf
+    ext n
+    rcases n with _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, -eq_intCast, r] <;> first | ring1 | simp [a, Finset.sum_range_succ, white_zero, white_one, white_pattern]
