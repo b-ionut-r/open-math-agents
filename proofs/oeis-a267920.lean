@@ -79,27 +79,15 @@ private theorem a_recurrence (n : ℕ) (hn : 2 < n) :
   simp only [show k + 3 - 1 = k + 2 by omega, show k + 3 - 2 = k + 1 by omega]
   omega
 
+open PowerSeries in
 private theorem generating :
     series * ((1 - PowerSeries.X) * (1 - 100 * PowerSeries.X)) =
       1 + 1000 * PowerSeries.X ^ 2 := by
-  have hd : series * ((1 - PowerSeries.X) * (1 - 100 * PowerSeries.X)) =
-      series - (series * PowerSeries.C (101 : ℤ)) * PowerSeries.X ^ 1 +
-        (series * PowerSeries.C (100 : ℤ)) * PowerSeries.X ^ 2 := by
-    simp only [pow_one, map_ofNat]
-    ring
-  have hnum : (1 + 1000 * PowerSeries.X ^ 2 : PowerSeries ℤ) =
-      1 + PowerSeries.C (1000 : ℤ) * PowerSeries.X ^ 2 := by simp
-  rw [hd, hnum]
-  apply PowerSeries.ext
-  intro n
-  simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mul_C,
-    PowerSeries.coeff_C, PowerSeries.coeff_one, series, PowerSeries.coeff_mk]
-  by_cases hn : n < 3
-  · interval_cases n <;> decide
-  · have hr := a_recurrence n (by omega)
-    simp only [if_pos (show 1 ≤ n by omega), if_pos (show 2 ≤ n by omega),
-      if_neg (show n ≠ 0 by omega), if_neg (show n - 2 ≠ 0 by omega)]
-    omega
+  have r (k : ℕ) : (a (k + 3) : ℤ) = 101 * a (k + 2) - 100 * a (k + 1) := a_recurrence (k + 3) (by omega)
+  simp only [series, map_ofNat]
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, -eq_intCast, r] <;> first | ring1 | decide
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a267920.main :=
   ⟨a_recurrence, generating⟩
