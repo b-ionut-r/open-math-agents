@@ -108,11 +108,6 @@ lemma coeff_Xpow (f : ℕ → ℚ) (k d : ℕ) :
 
 lemma part2 :
     PowerSeries.mk (fun n => (a n : ℚ)) * ((1 - X) * (1 - 10 * X) * (1 + X ^ 2)) = 1 := by
-  have hpoly : ((1 : PowerSeries ℚ) - X) * (1 - 10 * X) * (1 + X ^ 2) =
-      X ^ 0 - C (11 : ℚ) * X ^ 1 + C (11 : ℚ) * X ^ 2 - C (11 : ℚ) * X ^ 3 +
-        C (10 : ℚ) * X ^ 4 := by
-    simp only [map_ofNat]
-    ring
   have ha1 : a 1 = 11 := by
     rw [a_succ, a_zero]
     norm_num [c]
@@ -122,48 +117,9 @@ lemma part2 :
   have ha3 : a 3 = 1100 := by
     rw [a_succ, ha2]
     norm_num [c]
-  have q0 : (a 0 : ℚ) = 1 := by exact_mod_cast a_zero
-  have q1 : (a 1 : ℚ) = 11 := by exact_mod_cast ha1
-  have q2 : (a 2 : ℚ) = 110 := by exact_mod_cast ha2
-  have q3 : (a 3 : ℚ) = 1100 := by exact_mod_cast ha3
-  rw [hpoly]
-  ext d
-  have key : coeff d (mk (fun n => (a n : ℚ)) * (X ^ 0 - C (11 : ℚ) * X ^ 1 +
-      C (11 : ℚ) * X ^ 2 - C (11 : ℚ) * X ^ 3 + C (10 : ℚ) * X ^ 4)) =
-      coeff d (mk (fun n => (a n : ℚ)) * X ^ 0) -
-        11 * coeff d (mk (fun n => (a n : ℚ)) * X ^ 1) +
-        11 * coeff d (mk (fun n => (a n : ℚ)) * X ^ 2) -
-        11 * coeff d (mk (fun n => (a n : ℚ)) * X ^ 3) +
-        10 * coeff d (mk (fun n => (a n : ℚ)) * X ^ 4) := by
-    rw [show mk (fun n => (a n : ℚ)) * (X ^ 0 - C (11 : ℚ) * X ^ 1 +
-      C (11 : ℚ) * X ^ 2 - C (11 : ℚ) * X ^ 3 + C (10 : ℚ) * X ^ 4) =
-      mk (fun n => (a n : ℚ)) * X ^ 0 - C (11 : ℚ) * (mk (fun n => (a n : ℚ)) * X ^ 1) +
-        C (11 : ℚ) * (mk (fun n => (a n : ℚ)) * X ^ 2) -
-        C (11 : ℚ) * (mk (fun n => (a n : ℚ)) * X ^ 3) +
-        C (10 : ℚ) * (mk (fun n => (a n : ℚ)) * X ^ 4) by ring]
-    simp only [map_sub, map_add, coeff_C_mul]
-  rw [key]
-  simp only [coeff_Xpow, coeff_one]
-  rcases d with _ | _ | _ | _ | m
-  · simp [q0] <;> norm_num
-  · simp [q0, q1] <;> norm_num
-  · simp [q0, q1, q2] <;> norm_num
-  · simp [q0, q1, q2, q3] <;> norm_num
-  · have h := rec4 m
-    have hq : (a (m + 4) : ℚ) =
-        11 * a (m + 3) - 11 * a (m + 2) + 11 * a (m + 1) - 10 * a m := by
-      exact_mod_cast h
-    have e0 : (0 : ℕ) ≤ m + 1 + 1 + 1 + 1 := by omega
-    have e1 : (1 : ℕ) ≤ m + 1 + 1 + 1 + 1 := by omega
-    have e2 : (2 : ℕ) ≤ m + 1 + 1 + 1 + 1 := by omega
-    have e3 : (3 : ℕ) ≤ m + 1 + 1 + 1 + 1 := by omega
-    have e4 : (4 : ℕ) ≤ m + 1 + 1 + 1 + 1 := by omega
-    have e5 : ¬ (m + 1 + 1 + 1 + 1 = 0) := by omega
-    rw [if_pos e0, if_pos e1, if_pos e2, if_pos e3, if_pos e4, if_neg e5]
-    rw [show m + 1 + 1 + 1 + 1 - 0 = m + 4 by omega, show m + 1 + 1 + 1 + 1 - 1 = m + 3 by omega,
-      show m + 1 + 1 + 1 + 1 - 2 = m + 2 by omega, show m + 1 + 1 + 1 + 1 - 3 = m + 1 by omega,
-      show m + 1 + 1 + 1 + 1 - 4 = m by omega]
-    linear_combination hq
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, rec4, a_zero, ha1, ha2, ha3] <;> ring
 
 end OMA.P_oeis_a259661
 
