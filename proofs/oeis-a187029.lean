@@ -89,46 +89,13 @@ private theorem generating (a : ℕ → ℕ)
     (rec : ∀ n ≥ 6, (a (n+3) : ℤ) + 3*a (n+1) = 3*a (n+2) + a n) :
     PowerSeries.mk (fun n => (a n : ℤ)) * (1 - X)^3 =
       4*X^2*(6 + 318*X + 774*X^2 + 602*X^3 + 117*X^4 - 9*X^5 - 56*X^6) := by
-  let F := PowerSeries.mk (fun n => (a n : ℤ))
-  change F * _ = _
-  have left : F * (1-X)^3 = F - (3:ℤ) • (F*X^1) + (3:ℤ) • (F*X^2) - F*X^3 := by
-    simp only [zsmul_eq_mul,Int.cast_ofNat]; ring
-  have right : (4*X^2*(6+318*X+774*X^2+602*X^3+117*X^4-9*X^5-56*X^6) : PowerSeries ℤ) =
-      (24:ℤ) • X^2 + (1272:ℤ) • X^3 + (3096:ℤ) • X^4 + (2408:ℤ) • X^5 +
-      (468:ℤ) • X^6 - (36:ℤ) • X^7 - (224:ℤ) • X^8 := by
-    simp only [zsmul_eq_mul,Int.cast_ofNat]; ring
-  rw [left,right]
-  apply PowerSeries.ext
-  intro n
-  simp only [map_add,map_sub,map_zsmul]
-  simp only [coeff_X_pow,coeff_mul_X_pow',F,coeff_mk,zsmul_eq_mul,Int.cast_id]
-  by_cases hn : n ≤ 8
-  · have v0 := initial 0
-    have v1 := initial 1
-    have v2 := initial 2
-    have v3 := initial 3
-    have v4 := initial 4
-    have v5 := initial 5
-    have v6 := initial 6
-    have v7 := initial 7
-    have v8 := initial 8
-    change a 0 = 0 at v0
-    change a 1 = 0 at v1
-    change a 2 = 24 at v2
-    change a 3 = 1344 at v3
-    change a 4 = 7056 at v4
-    change a 5 = 19568 at v5
-    change a 6 = 39348 at v6
-    change a 7 = 66360 at v7
-    change a 8 = 100380 at v8
-    interval_cases n <;> norm_num [v0,v1,v2,v3,v4,v5,v6,v7,v8]
-  · have h := rec (n-3) (by omega)
-    rw [show n-3+3=n by omega,show n-3+1=n-2 by omega,show n-3+2=n-1 by omega] at h
-    simp only [if_pos (show 1 ≤ n by omega),if_pos (show 2 ≤ n by omega),if_pos (show 3 ≤ n by omega),
-      if_neg (show n ≠ 2 by omega),if_neg (show n ≠ 3 by omega),if_neg (show n ≠ 4 by omega),
-      if_neg (show n ≠ 5 by omega),if_neg (show n ≠ 6 by omega),if_neg (show n ≠ 7 by omega),
-      if_neg (show n ≠ 8 by omega),mul_zero,add_zero,sub_zero]
-    linarith
+  have r (k : ℕ) : (a (k + 9) : ℤ) = 3 * a (k + 8) - 3 * a (k + 7) + a (k + 6) := by linarith [rec (k + 6) (by omega)]
+  have v := initial
+  simp [Fin.forall_fin_succ] at v
+  obtain ⟨v0, v1, v2, v3, v4, v5, v6, v7, v8⟩ := v
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | _ | _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, -eq_intCast, r, v0, v1, v2, v3, v4, v5, v6, v7, v8] <;> ring
 
 
 theorem result : type_of% @OMA.S_oeis_a187029.main := by
