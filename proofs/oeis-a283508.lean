@@ -167,40 +167,15 @@ private lemma recurrence (n : ℕ) (hn : 2 < n) :
   rw [e2] at h2
   omega
 
-/-- Multiplication by X^k shifts the sequence coefficients by k places. -/
-private lemma coeff_series_mul_X (k n : ℕ) :
-    PowerSeries.coeff n (series * PowerSeries.X^k) =
-      if k ≤ n then (a (n-k) : ℤ) else 0 := by
-  simp only [PowerSeries.coeff_mul_X_pow', series, PowerSeries.coeff_mk]
-
-/-- The recurrence makes every coefficient beyond degree 2 of
-`series * ((1 - X) * (1 - 10 * X))` vanish. -/
-private lemma recurrence_coefficient (n : ℕ) :
-    (a (n+3) : ℤ) - 11 * (a (n+2) : ℤ) + 10 * (a (n+1) : ℤ) = 0 := by
-  have h := recurrence (n+3) (by omega)
-  simp only [show n+3-1=n+2 by omega, show n+3-2=n+1 by omega] at h
-  omega
-
-/-- For the product of series and its conjectured denominator, coefficients 0, 1, 2
-come from the initial values; all higher ones vanish by the recurrence. -/
+open PowerSeries in
 private lemma generating_function :
     series * ((1 - PowerSeries.X) * (1 - 10 * PowerSeries.X)) =
       1 - PowerSeries.X + PowerSeries.X^2 := by
-  have expand : series * ((1 - PowerSeries.X) * (1 - 10 * PowerSeries.X)) =
-      series - PowerSeries.C 11 * (series * PowerSeries.X^1) +
-        PowerSeries.C 10 * (series * PowerSeries.X^2) := by
-    simp only [map_ofNat, pow_one]
-    ring
-  rw [expand]
+  have r (k : ℕ) : (a (k + 3) : ℤ) = 11 * a (k + 2) - 10 * a (k + 1) := recurrence (k + 3) (by omega)
+  simp only [series, map_ofNat]
+  ring_nf
   ext n
-  simp only [map_add, map_sub, PowerSeries.coeff_C_mul, coeff_series_mul_X]
-  simp only [series, PowerSeries.coeff_mk]
-  rcases n with _ | _ | _ | n
-  · simp [a_zero]
-  · simp [a_one, a_zero]
-  · simp [a_two, a_one, a_zero, PowerSeries.coeff_X]
-  · simpa [PowerSeries.coeff_one, PowerSeries.coeff_X, PowerSeries.coeff_X_pow]
-      using recurrence_coefficient n
+  rcases n with _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, -eq_intCast, r, a_zero, a_one, a_two] <;> ring
 
 /-! ## Rule 187: the centre column -/
 
