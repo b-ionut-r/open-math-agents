@@ -48,50 +48,19 @@ lemma row_odd (s : ℕ) : row (2 * s + 1) = (2 * (s : ℤ) + 1) * s := by
   push_cast
   ring
 
-lemma a_succ (n : ℕ) : a (n + 1) = a n + row (n + 1) := by
-  unfold a
-  rw [sum_range_succ]
-
-lemma a_zero : a 0 = 0 := by
-  simp [a, row]
-
-lemma row_one : row 1 = 0 := by
-  have r := row_odd 0
-  simpa using r
-
-lemma a_one : a 1 = 0 := by
-  have h : a 1 = a 0 + row 1 := a_succ 0
-  simp [h, a_zero, row_one]
-
 lemma key (k : ℕ) :
     16 * a (2 * k) =
         (2 * (k : ℤ)) ^ 4 + 4 * (2 * (k : ℤ)) ^ 3 - 2 * (2 * (k : ℤ)) ^ 2 - 4 * (2 * (k : ℤ)) ∧
       16 * a (2 * k + 1) = (2 * (k : ℤ) + 1) ^ 4 - 1 := by
   induction k with
-  | zero =>
-    constructor
-    · show 16 * a 0 = _
-      rw [a_zero]
-      norm_num
-    · show 16 * a 1 = _
-      rw [a_one]
-      norm_num
+  | zero => norm_num [a, row, sum_range_succ]
   | succ k ih =>
-    obtain ⟨ih1, ih2⟩ := ih
-    have e1 : 2 * (k + 1) = 2 * k + 1 + 1 := by ring
-    have hA : a (2 * k + 1 + 1) = a (2 * k + 1) + row (2 * k + 1 + 1) := a_succ (2 * k + 1)
-    rw [← e1] at hA
+    have hA : a (2 * (k + 1)) = a (2 * k + 1) + row (2 * (k + 1)) := sum_range_succ _ _
     have hB : a (2 * (k + 1) + 1) = a (2 * (k + 1)) + row (2 * (k + 1) + 1) :=
-      a_succ (2 * (k + 1))
-    have rE := row_even (k + 1)
-    have rO := row_odd (k + 1)
-    constructor
-    · rw [hA, rE]
-      push_cast
-      linear_combination ih2
-    · rw [hB, hA, rE, rO]
-      push_cast
-      linear_combination ih2
+      sum_range_succ _ _
+    rw [hB, hA, row_even, row_odd]
+    push_cast
+    constructor <;> linear_combination ih.2
 
 end A134449
 
