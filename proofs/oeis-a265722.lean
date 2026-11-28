@@ -74,25 +74,10 @@ private theorem recurrence (n : ℕ) (hn : 3 < n) : a n = 2 * a (n - 2) - a (n -
 open scoped PowerSeries
 
 private theorem generating : mk (fun n => (a n : ℚ)) * ((1 - X) ^ 2 * (1 + X) ^ 2) = 1 - X ^ 2 + 4 * X ^ 3 := by
-  let f := mk (fun n => (a n : ℚ))
-  change f * _ = _
-  rw [show f * ((1 - X) ^ 2 * (1 + X) ^ 2) = f - (f * X ^ 2 + f * X ^ 2) + f * X ^ 4 by ring]
-  have num : (1 - X ^ 2 + 4 * X ^ 3 : ℚ⟦X⟧) = 1 - X ^ 2 + C 4 * X ^ 3 := by
-    rw [show C (4 : ℚ) = (4 : ℚ⟦X⟧) from map_ofNat C 4]
-  rw [num]
+  have r (k : ℕ) : (a (k + 4) : ℚ) = 2 * a (k + 2) - a k := by exact_mod_cast stride k
+  ring_nf
   ext n
-  simp only [map_add, map_sub, coeff_C_mul_X_pow, coeff_X_pow, coeff_one]
-  simp only [coeff_mul_X_pow', f, coeff_mk]
-  by_cases hn : n < 4
-  · have h₀ : a 0 = 1 := by decide
-    have h₁ : a 1 = 0 := by decide
-    have h₂ : a 2 = 1 := by decide
-    have h₃ : a 3 = 4 := by decide
-    interval_cases n <;> norm_num [h₀, h₁, h₂, h₃]
-  · have hr : (a n : ℚ) = 2 * (a (n - 2) : ℚ) - (a (n - 4) : ℚ) := by
-      exact_mod_cast recurrence n (by omega)
-    simp [show 2 ≤ n by omega, show 4 ≤ n by omega, show n ≠ 0 by omega, show n ≠ 2 by omega, show n ≠ 3 by omega]
-    linarith
+  rcases n with _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, r, show a 0 = 1 by decide, show a 1 = 0 by decide, show a 2 = 1 by decide, show a 3 = 4 by decide] <;> ring
 
 end CellCountProof
 
