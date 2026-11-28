@@ -1,21 +1,12 @@
 import OMAStatements.S_oeis_a287192
+open OMA.S_oeis_a287192 PowerSeries
 
-open PowerSeries
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a287192.main) := by
-  rintro ⟨hgf, _, _, hrec⟩
-  have h6 := hrec 6 (by decide)
-  let s := PowerSeries.mk (fun n => (OMA.S_oeis_a287192.a n : ℤ))
-  have heq : C (1 : ℤ) * (s * X ^ 0) + C (-5 : ℤ) * (s * X ^ 2) + C (4 : ℤ) * (s * X ^ 4) =
-      C (1 : ℤ) * X ^ 0 + C (2 : ℤ) * X ^ 1 + C (-5 : ℤ) * X ^ 2 +
-      C (4 : ℤ) * X ^ 3 + C (7 : ℤ) * X ^ 4 + C (-12 : ℤ) * X ^ 6 := by
-    calc C (1 : ℤ) * (s * X ^ 0) + C (-5 : ℤ) * (s * X ^ 2) + C (4 : ℤ) * (s * X ^ 4)
-      _ = s * ((1 - X) * (1 + X) * (1 - 2 * X) * (1 + 2 * X)) := by
-        simp only [map_neg, map_one, map_ofNat]; ring
-      _ = 1 + 2 * X - 5 * X ^ 2 + 4 * X ^ 3 + 7 * X ^ 4 - 12 * X ^ 6 := hgf
-      _ = _ := by simp only [map_neg, map_one, map_ofNat]; ring
-  have hc := congr_arg (PowerSeries.coeff 6) heq
-  simp only [map_add, coeff_C_mul] at hc
-  simp only [coeff_mul_X_pow', coeff_X_pow, s, coeff_mk] at hc
-  norm_num at hc h6
+theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a287192.main) := fun ⟨hg, _, _, hr⟩ => by
+  rw [show mk (fun n => (a n : ℤ)) * ((1 - X) * (1 + X) * (1 - 2 * X) * (1 + 2 * X)) =
+    mk (fun n => (a n : ℤ)) - 5 * (X ^ 2 * mk (fun n => (a n : ℤ))) + 4 * (X ^ 4 * mk (fun n => (a n : ℤ))) by ring] at hg
+  have h := congrArg (coeff 6) hg
+  simp only [← map_ofNat (C (R := ℤ)), map_add, map_sub, coeff_C_mul, coeff_X_pow_mul', coeff_X_pow,
+    coeff_X, coeff_one, coeff_mk] at h
+  have := hr 6 (by norm_num)
+  norm_num at h this
   linarith
