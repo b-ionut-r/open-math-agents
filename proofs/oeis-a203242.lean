@@ -33,34 +33,13 @@ private theorem recurrence (n : ℕ) :
   norm_num [a_closed, pow_add, Nat.cast_add]
   ring
 
-private theorem constant_recurrence (n : ℕ) :
-    a (n+6) - 11 * a (n+5) + 47 * a (n+4) - 101 * a (n+3) +
-      116 * a (n+2) - 68 * a (n+1) + 16 * a n = 0 := by
-  norm_num [a_closed, pow_add, Nat.cast_add]
-  ring
-
 private theorem generating_function :
     (1 - X : ℚ⟦X⟧) ^ 3 * (1 - C 2 * X) ^ 2 * (1 - C 4 * X) * mk a =
       C 3 * X ^ 2 - C 2 * X ^ 3 - C 4 * X ^ 4 := by
-  have hden : (1 - X : ℚ⟦X⟧) ^ 3 * (1 - C 2 * X) ^ 2 * (1 - C 4 * X) =
-      1 - C 11 * X ^ 1 + C 47 * X ^ 2 - C 101 * X ^ 3 +
-        C 116 * X ^ 4 - C 68 * X ^ 5 + C 16 * X ^ 6 := by
-    simp only [map_ofNat]
-    ring
-  rw [hden]
+  simp only [map_ofNat]
+  ring_nf
   ext n
-  simp only [add_mul, sub_mul, one_mul, map_add, map_sub, mul_assoc, coeff_mk,
-    coeff_C_mul, coeff_X_pow_mul', coeff_X_pow]
-  by_cases hn : n < 6
-  · interval_cases n <;> norm_num [a_closed]
-  · obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = k + 6 := ⟨n - 6, by omega⟩
-    simp only [if_pos (show 1 ≤ k+6 by omega), if_pos (show 2 ≤ k+6 by omega),
-      if_pos (show 3 ≤ k+6 by omega), if_pos (show 4 ≤ k+6 by omega),
-      if_pos (show 5 ≤ k+6 by omega), if_pos (show 6 ≤ k+6 by omega),
-      show k+6-1 = k+5 by omega, show k+6-2 = k+4 by omega,
-      show k+6-3 = k+3 by omega, show k+6-4 = k+2 by omega,
-      show k+6-5 = k+1 by omega, show k+6-6 = k by omega]
-    split_ifs <;> first | omega | simpa only [mul_zero, sub_zero] using constant_recurrence k
+  rcases n with _ | _ | _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, a_closed, pow_succ] <;> ring
 
 theorem result : type_of% @OMA.S_oeis_a203242.main := by
   refine ⟨?_, generating_function⟩
