@@ -75,21 +75,10 @@ theorem rec2 (n : ℕ) (hn : 2 ≤ n) : a n = 2 * a (n - 2) := by
     ring
 
 theorem key : mk (fun n => (a n : ℚ)) * (1 - 2 * X ^ 2) = X + 4 := by
-  have e1 : mk (fun n => (a n : ℚ)) * (1 - 2 * X ^ 2) =
-      mk (fun n => (a n : ℚ)) - C (2 : ℚ) * (mk (fun n => (a n : ℚ)) * X ^ 2) := by
-    rw [map_ofNat C 2]; ring
-  have e2 : (X + 4 : ℚ⟦X⟧) = X ^ 1 + C (4 : ℚ) := by rw [map_ofNat C 4]; ring
-  rw [e1, e2]
+  have r (k : ℕ) : a (k + 2) = 2 * a k := by simpa using rec2 (k + 2) (by omega)
+  ring_nf
   ext n
-  simp only [map_add, map_sub, coeff_C_mul, coeff_mk, coeff_mul_X_pow', coeff_C, coeff_X_pow]
-  rcases n with _ | _ | n
-  · have h0 : a 0 = 4 := by simpa using a_even 0
-    simp [h0]
-  · have h1 : a 1 = 1 := by simpa using a_odd 0
-    simp [h1]
-  · rw [if_pos (by omega), show n + 2 - 2 = n by omega, rec2 (n + 2) (by omega),
-      show n + 2 - 2 = n by omega]
-    simp
+  rcases n with _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X, ← map_ofNat C, coeff_succ_mul_X, coeff_X_pow_mul', r, show a 0 = 4 by simpa using a_even 0, show a 1 = 1 by simpa using a_odd 0] <;> ring
 
 end OMAA112032Helpers
 
