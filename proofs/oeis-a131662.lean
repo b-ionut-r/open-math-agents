@@ -167,33 +167,17 @@ theorem t_vals : term 0 = 0 ∧ term 1 = 2519 ∧ term 2 = 11879 ∧ term 3 = 13
 
 open PowerSeries in
 theorem part1 : denominator * series = numerator := by
-  have hden : denominator = 1 - X ^ 1 - X ^ 8 + X ^ 9 := by
-    unfold denominator
-    ring
-  have hnum : numerator = C (2519 : ℤ) * X ^ 1 + C (9360 : ℤ) * X ^ 2 + C (1441 : ℤ) * X ^ 3 +
-      C (1079 : ℤ) * X ^ 4 + C (1441 : ℤ) * X ^ 5 + C (9360 : ℤ) * X ^ 6 +
-      C (2519 : ℤ) * X ^ 7 + C (1 : ℤ) * X ^ 8 := by
-    unfold numerator
-    simp only [map_ofNat, map_one]
-    ring
-  rw [hden, hnum]
-  ext n
-  rw [add_mul, sub_mul, sub_mul, one_mul, mul_comm (X ^ 1), mul_comm (X ^ 8), mul_comm (X ^ 9),
-    map_add, map_sub, map_sub, coeff_mul_X_pow', coeff_mul_X_pow', coeff_mul_X_pow']
-  simp only [map_add, coeff_C_mul_X_pow, series, coeff_mk]
   obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := t_vals
-  rcases Nat.lt_or_ge n 10 with h | h
-  · interval_cases n <;> simp [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9]
-  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 10 := ⟨n - 10, by omega⟩
-    simp only [show 1 ≤ k + 10 by omega, show 8 ≤ k + 10 by omega, show 9 ≤ k + 10 by omega, show k + 10 ≠ 1 by omega,
-      show k + 10 ≠ 2 by omega, show k + 10 ≠ 3 by omega, show k + 10 ≠ 4 by omega,
-      show k + 10 ≠ 5 by omega, show k + 10 ≠ 6 by omega, show k + 10 ≠ 7 by omega,
-      show k + 10 ≠ 8 by omega, ↓reduceIte]
-    rw [show k + 10 - 8 = k + 2 by omega, show k + 10 - 9 = k + 1 by omega,
-      show k + 10 = (k + 2) + 8 by omega, term_shift (k + 2) (by omega),
-      show k + 2 + 8 - 1 = (k + 1) + 8 by omega, term_shift (k + 1) (by omega)]
+  have r (k : ℕ) : (term (k + 10) : ℤ) = term (k + 9) + term (k + 2) - term (k + 1) := by
+    rw [term_shift (k + 2) (by omega), term_shift (k + 1) (by omega)]
     push_cast
     ring
+  simp only [denominator, numerator, series, map_ofNat]
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow,
+    coeff_X, ← map_ofNat C, coeff_mul_C, coeff_X_pow_mul', -eq_intCast, r, h0, h1, h2, h3, h4, h5,
+    h6, h7, h8, h9] <;> ring
 
 end OMA.P_oeis_a131662
 
