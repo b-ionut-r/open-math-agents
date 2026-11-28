@@ -184,30 +184,14 @@ lemma vals : a 0 = 1 ∧ a 1 = 10 ∧ a 2 = 25 ∧ a 3 = 500 ∧ a 4 = 2500 ∧ 
 
 end A124870
 
-open OMA.S_oeis_a124870 in
+open PowerSeries OMA.S_oeis_a124870 A124870 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a124870.main := by
-  refine ⟨?_, ?_⟩
-  · intro n hn
-    obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
-    have e4 : k + 4 - 4 = k := by omega
-    rw [e4]
-    exact A124870.rec k (by omega)
-  · have e50 : PowerSeries.C (50 : ℚ) = (50 : PowerSeries ℚ) := map_ofNat _ 50
-    have e2500 : PowerSeries.C (2500 : ℚ) = (2500 : PowerSeries ℚ) := map_ofNat _ 2500
-    have hpoly : ((1 - PowerSeries.C 50 * PowerSeries.X ^ 2) *
-        (1 + PowerSeries.C 50 * PowerSeries.X ^ 2)) * series
-        = series - PowerSeries.C (2500 : ℚ) * (PowerSeries.X ^ 4 * series) := by
-      rw [e50, e2500]; ring
-    rw [hpoly]
-    obtain ⟨v0, v1, v2, v3, v4, v5, v6⟩ := A124870.vals
+  have r (k : ℕ) : a (k + 7) = 2500 * a (k + 3) := rec (k + 3) (by omega)
+  obtain ⟨v0, v1, v2, v3, v4, v5, v6⟩ := vals
+  refine ⟨fun n hn => ?_, ?_⟩
+  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
+    simpa using rec k (by omega)
+  · simp only [series, map_ofNat]
+    ring_nf
     ext n
-    simp only [map_sub, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul',
-      PowerSeries.coeff_one, PowerSeries.coeff_X, PowerSeries.coeff_X_pow, series,
-      PowerSeries.coeff_mk]
-    by_cases hn : n ≤ 6
-    · interval_cases n <;> simp [v0, v1, v2, v3, v4, v5, v6] <;> norm_num
-    · obtain ⟨k, rfl⟩ : ∃ k, n = k + 7 := ⟨n - 7, by omega⟩
-      have h := A124870.rec (k + 3) (by omega)
-      have e1 : k + 3 + 4 = k + 7 := by ring
-      rw [e1] at h
-      simp [h]
+    rcases n with _ | _ | _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, r, v0, v1, v2, v3, v4, v5, v6] <;> ring
