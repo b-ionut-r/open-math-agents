@@ -73,28 +73,12 @@ lemma a1 : a 1 = 11 := by
 lemma a2 : a 2 = 11011 := by
   have := nine_a 2 (by norm_num); norm_num at this; omega
 
-/-- Barker's generating function, as an identity of formal power series. -/
-theorem gf : PowerSeries.mk (fun n => (a n : ℤ)) * ((1 - X) * (1 - 100 * X)) =
-    1 - 90 * X + 10000 * X ^ 2 := by
-  have hD : ((1 - X) * (1 - 100 * X) : ℤ⟦X⟧) = 1 - (C 101) * X ^ 1 + (C 100) * X ^ 2 := by
-    simp only [map_ofNat, pow_one]; ring
-  have hN : (1 - 90 * X + 10000 * X ^ 2 : ℤ⟦X⟧) = C 1 - C 90 * X ^ 1 + C 10000 * X ^ 2 := by
-    simp only [map_ofNat, map_one, pow_one]
-  rw [hD, hN]
-  ext n
-  simp only [mul_sub, mul_add, mul_one, map_sub, map_add, mul_comm (C _), ← mul_assoc,
-    coeff_mul_X_pow', coeff_mul_C, coeff_mk, coeff_C_mul, coeff_X_pow, coeff_C]
-  rcases Nat.lt_or_ge n 3 with hn | hn
-  · interval_cases n <;> simp [a0, a1, a2]
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-    have := recurrence (m + 3) (by omega)
-    rw [if_pos (show 1 ≤ m + 3 by omega), if_pos (show 2 ≤ m + 3 by omega),
-      show m + 3 - 1 = m + 2 by omega, show m + 3 - 2 = m + 1 by omega] at *
-    rw [if_neg (show ¬ (m + 3 = 0) by omega), if_neg (show ¬ (m + 3 = 1) by omega),
-      if_neg (show ¬ (m + 3 = 2) by omega)]
-    linarith
-
 end OMA.S_oeis_a267923
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a267923.main :=
-  ⟨OMA.S_oeis_a267923.recurrence, OMA.S_oeis_a267923.gf⟩
+open PowerSeries OMA.S_oeis_a267923 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a267923.main := by
+  have r (m : ℕ) : (a (m + 3) : ℤ) = 101 * a (m + 2) - 100 * a (m + 1) := by simpa using recurrence (m + 3) (by omega)
+  refine ⟨recurrence, ?_⟩
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, -eq_intCast, r, a0, a1, a2] <;> ring
