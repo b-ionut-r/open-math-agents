@@ -26,18 +26,9 @@ lemma red (n : ℕ) : ∃ s : ℤ[X],
     simp only [w, map_add, map_mul, map_one, map_ofNat]
     ring
 
-lemma q_monic : (X ^ 2 - X - 1 : ℤ[X]).Monic := by
-  have e : (X ^ 2 - X - 1 : ℤ[X]) = X ^ 2 - (X + C 1) := by simp; ring
-  rw [e]
-  apply monic_X_pow_sub
-  rw [degree_X_add_C]
-  norm_num
+lemma q_monic : (X ^ 2 - X - 1 : ℤ[X]).Monic := by monicity!
 
-lemma q_degree : (X ^ 2 - X - 1 : ℤ[X]).degree = 2 := by
-  have e : (X ^ 2 - X - 1 : ℤ[X]) = X ^ 2 - (X + C 1) := by simp; ring
-  rw [e, degree_sub_eq_left_of_degree_lt] <;> rw [degree_X_pow] <;> try rfl
-  rw [degree_X_add_C]
-  norm_num
+lemma q_degree : (X ^ 2 - X - 1 : ℤ[X]).degree = 2 := by compute_degree!
 
 lemma rem (n : ℕ) : p n %ₘ (X ^ 2 - X - 1) = C (w n).2 * X + C (w n).1 := by
   obtain ⟨s, hs⟩ := red n
@@ -56,9 +47,5 @@ open OMA.S_oeis_a192939 OMA.P192939 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a192939.main := by
   intro n hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
-  have e1 : k + 2 - 1 = k + 1 := by omega
-  have e2 : k + 2 - 2 = k := by omega
-  rw [e1, e2, a_eq, a_eq, a_eq]
-  simp only [w]
-  push_cast
+  simp [a_eq, w]
   ring
