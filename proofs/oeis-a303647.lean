@@ -153,24 +153,11 @@ open PowerSeries in
 private theorem generating :
     (1 - X) * (1 - 3 * X - 3 * X ^ 2 - X ^ 3) * mk a =
       X * (1 + X + X ^ 2) := by
-  let f := mk a
-  have hL : (1 - X) * (1 - 3 * X - 3 * X ^ 2 - X ^ 3) * f =
-      f - (4 • f - ((2 • f + f * X) * X) * X) * X := by
-    simp only [nsmul_eq_mul]
-    ring
-  have hR : (X : ℤ⟦X⟧) * (1 + X + X ^ 2) = X + X ^ 2 + X ^ 3 := by ring
-  rw [hL, hR]
-  apply PowerSeries.ext
-  intro n
-  by_cases hn : n < 5
-  · interval_cases n <;>
-      simp only [map_sub, map_add, map_nsmul, coeff_succ_mul_X, coeff_zero_mul_X,
-        f, coeff_mk, coeff_X, coeff_X_pow] <;>
-      norm_num [upper_eq, upper, model, a.eq_1]
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 5 ≤ n)
-  simp only [map_sub, map_add, map_nsmul, coeff_succ_mul_X, f, coeff_mk, coeff_X, coeff_X_pow]
-  simp [show m + 5 ≠ 1 by omega, show m + 5 ≠ 2 by omega, show m + 5 ≠ 3 by omega]
-  linarith only [barker m]
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X,
+    ← map_ofNat C, coeff_mul_C, coeff_X_pow_mul', -eq_intCast, barker] <;>
+    first | ring1 | norm_num [upper_eq, upper, model, a.eq_1]
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a303647.main := by
   refine ⟨?_, generating, ?_⟩
