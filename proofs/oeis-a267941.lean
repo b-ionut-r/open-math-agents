@@ -80,36 +80,16 @@ theorem recurrence (n : ℕ) (hn : 3 < n) : (a n : ℤ) = 5 * a (n - 1) - 4 * a 
   ring
 
 theorem gf_mul : A * ((1 - X) * (1 - 4 * X)) = 1 - 2 * X + 20 * X ^ 2 - 16 * X ^ 3 := by
-  have hD : A * ((1 - X) * (1 - 4 * X)) = A - C 5 * (A * X ^ 1) + C 4 * (A * X ^ 2) := by
-    simp only [map_ofNat]
-    ring
-  have hN : (1 - 2 * X + 20 * X ^ 2 - 16 * X ^ 3 : ℚ⟦X⟧) =
-      C 1 * X ^ 0 - C 2 * X ^ 1 + C 20 * X ^ 2 - C 16 * X ^ 3 := by
-    simp only [map_one, map_ofNat]
-    ring
-  rw [hD, hN]
-  ext m
-  simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', A, coeff_mk, coeff_C_mul_X_pow]
-  rcases Nat.lt_or_ge m 4 with hm | hm
-  · have e2 : a 2 = 31 := by rw [a_ge 2 le_rfl]; norm_num
-    have e3 : a 3 = 127 := by rw [a_ge 3 (by norm_num)]; norm_num
-    interval_cases m <;> norm_num [a0, a1, e2, e3]
-  · have hr := recurrence m (by omega)
-    have hq : (a m : ℚ) = 5 * a (m - 1) - 4 * a (m - 2) := by exact_mod_cast hr
-    have h1 : 1 ≤ m := by omega
-    have h2 : 2 ≤ m := by omega
-    have g0 : m ≠ 0 := by omega
-    have g1 : m ≠ 1 := by omega
-    have g2 : m ≠ 2 := by omega
-    have g3 : m ≠ 3 := by omega
-    have h3 : 3 ≤ m := by omega
-    have k0 : m - 0 ≠ 0 := by omega
-    have k1 : m - 1 ≠ 0 := by omega
-    have k2 : m - 2 ≠ 0 := by omega
-    have k3 : m - 3 ≠ 0 := by omega
-    simp only [h1, h2, h3, Nat.zero_le, g0, g1, g2, g3, k0, k1, k2, k3, coeff_C, if_true,
-      if_false, hq]
-    ring
+  have r (k : ℕ) : (a (k + 4) : ℚ) = 5 * a (k + 3) - 4 * a (k + 2) := by
+    have h := recurrence (k + 4) (by omega)
+    simp at h
+    exact_mod_cast h
+  have e2 : a 2 = 31 := by rw [a_ge 2 le_rfl]; norm_num
+  have e3 : a 3 = 127 := by rw [a_ge 3 (by norm_num)]; norm_num
+  simp only [A]
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, r, a0, a1, e2, e3] <;> ring
 
 theorem proof : Conjecture := by
   refine ⟨recurrence, ?_, fun n hn => a_ge n hn⟩
