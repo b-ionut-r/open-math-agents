@@ -223,43 +223,22 @@ theorem recurrence (n : ℕ) (hn : 5 < n) :
   omega
 
 theorem gf_mul : A * ((1 - X) ^ 3 * (1 + X) ^ 2) = 1 + X + X ^ 2 - 2 * X ^ 4 + 3 * X ^ 5 := by
-  have hD : A * ((1 - X) ^ 3 * (1 + X) ^ 2) = A - C 1 * (A * X ^ 1) - C 2 * (A * X ^ 2) +
-      C 2 * (A * X ^ 3) + C 1 * (A * X ^ 4) - C 1 * (A * X ^ 5) := by
-    simp only [map_one, map_ofNat]
-    ring
-  have hN : (1 + X + X ^ 2 - 2 * X ^ 4 + 3 * X ^ 5 : ℚ⟦X⟧) =
-      C 1 * X ^ 0 + C 1 * X ^ 1 + C 1 * X ^ 2 - C 2 * X ^ 4 + C 3 * X ^ 5 := by
-    simp only [map_one, map_ofNat]
-    ring
-  rw [hD, hN]
-  ext m
-  simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', A, coeff_mk]
-  rcases Nat.lt_or_ge m 6 with hm | hm
-  · have e2 : (a 2 : ℚ) = 5 := by
-      have := barker_closed 2 (by norm_num); norm_num at this; exact this
-    have e3 : (a 3 : ℚ) = 7 := by
-      have := barker_closed 3 (by norm_num); norm_num at this; exact this
-    have e4 : (a 4 : ℚ) = 10 := by
-      have := barker_closed 4 (by norm_num); norm_num at this; exact this
-    have e5 : (a 5 : ℚ) = 16 := by
-      have := barker_closed 5 (by norm_num); norm_num at this; exact this
-    interval_cases m <;> norm_num [a0, a1, e2, e3, e4, e5]
-  · have hr := recurrence m (by omega)
-    have hq : (a m : ℚ) = a (m - 1) + 2 * a (m - 2) - 2 * a (m - 3) - a (m - 4) + a (m - 5) := by
-      exact_mod_cast hr
-    have h1 : 1 ≤ m := by omega
-    have h2 : 2 ≤ m := by omega
-    have h3 : 3 ≤ m := by omega
-    have h4 : 4 ≤ m := by omega
-    have h5 : 5 ≤ m := by omega
-    have k0 : m - 0 ≠ 0 := by omega
-    have k1 : m - 1 ≠ 0 := by omega
-    have k2 : m - 2 ≠ 0 := by omega
-    have k4 : m - 4 ≠ 0 := by omega
-    have k5 : m - 5 ≠ 0 := by omega
-    simp only [h1, h2, h3, h4, h5, Nat.zero_le, k0, k1, k2, k4, k5, coeff_C, if_true, if_false,
-      hq]
-    ring
+  have r (k : ℕ) : (a (k + 6) : ℚ) = a (k + 5) + 2 * a (k + 4) - 2 * a (k + 3) - a (k + 2) + a (k + 1) := by
+    have h := recurrence (k + 6) (by omega)
+    simp at h
+    exact_mod_cast h
+  have e2 : (a 2 : ℚ) = 5 := by
+    have := barker_closed 2 (by norm_num); norm_num at this; exact this
+  have e3 : (a 3 : ℚ) = 7 := by
+    have := barker_closed 3 (by norm_num); norm_num at this; exact this
+  have e4 : (a 4 : ℚ) = 10 := by
+    have := barker_closed 4 (by norm_num); norm_num at this; exact this
+  have e5 : (a 5 : ℚ) = 16 := by
+    have := barker_closed 5 (by norm_num); norm_num at this; exact this
+  simp only [A]
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, r, a0, a1, e2, e3, e4, e5] <;> ring
 
 theorem proof : Conjecture := by
   refine ⟨barker_closed, recurrence, ?_⟩
