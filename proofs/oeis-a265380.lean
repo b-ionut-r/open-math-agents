@@ -66,21 +66,8 @@ private lemma initials : a 0 = 1 ∧ a 1 = 11 ∧ a 2 = 111 ∧ a 3 = 1110 ∧ a
 open PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a265380.main := by
   refine ⟨recurrence, ?_⟩
-  let F : PowerSeries ℚ := mk (fun n => (a n : ℚ))
-  change F * _ = _
-  have product : F * ((1-X)*(1+X)*(1-10*X)*(1+X^2)) =
-      F - 10 • (F * X^1) - F * X^4 + 10 • (F * X^5) := by
-    simp only [nsmul_eq_mul]
-    ring
-  rw [product]
+  have r (k : ℕ) : (a (k + 5) : ℚ) = 10 * a (k + 4) + a (k + 1) - 10 * a k := by
+    exact_mod_cast recurrence (k + 5) (by omega)
+  ring_nf
   ext n
-  simp only [map_add, map_sub, map_nsmul, coeff_mul_X_pow', F, coeff_mk,
-    coeff_one, coeff_X, coeff_X_pow]
-  simp only [nsmul_eq_mul, Nat.cast_ofNat]
-  by_cases h : 4 < n
-  · simp (disch := omega) only [if_pos, if_neg, zero_add]
-    have hr : (a n : ℚ) = 10 * (a (n-1) : ℚ) + (a (n-4) : ℚ) - 10 * (a (n-5) : ℚ) := by
-      exact_mod_cast recurrence n h
-    linarith
-  · obtain ⟨h0, h1, h2, h3, h4⟩ := initials
-    interval_cases n <;> norm_num [h0, h1, h2, h3, h4]
+  rcases n with _ | _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, r, initials] <;> ring
