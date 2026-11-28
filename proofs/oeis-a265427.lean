@@ -183,15 +183,11 @@ theorem floor_part (k r : ℕ) (F1 R1 F2 R2 : ℤ)
 
 end R188
 
-open PowerSeries in
+open PowerSeries OMA.S_oeis_a265427 R188 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a265427.main := by
-  open OMA.S_oeis_a265427 R188 in
-  refine ⟨?_, ?_, ?_⟩
-  · intro n hn
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-    rw [show m + 6 - 2 = m + 4 by omega, show m + 6 - 4 = m + 2 by omega,
-      show m + 6 - 6 = m by omega]
-    exact recur m
+  refine ⟨fun n hn => ?_, ?_, ?_⟩
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
+    simp [recur]
   · have v : ∀ n, n < 6 → (a n : ℚ) = [1, 11, 101, 1111, 11101, 110111].getD n 0 := by
       intro n hn
       have h := a_closed n
@@ -203,28 +199,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a265427.main := by
     have v4 := v 4 (by norm_num)
     have v5 := v 5 (by norm_num)
     simp only [List.getD_cons_zero, List.getD_cons_succ] at v0 v1 v2 v3 v4 v5
-    rw [show ((1 - X) * (1 + X) * (1 - 10 * X) * (1 + 10 * X) * (1 + 100 * X ^ 2) : PowerSeries ℚ)
-        = 1 - X ^ 2 - C 10000 * X ^ 4 + C 10000 * X ^ 6 by simp only [map_ofNat]; ring,
-      show (1 + 11 * X + 100 * X ^ 2 + 1100 * X ^ 3 + 1000 * X ^ 4 - 1000 * X ^ 5 : PowerSeries ℚ)
-        = 1 + C 11 * X ^ 1 + C 100 * X ^ 2 + C 1100 * X ^ 3 + C 1000 * X ^ 4 - C 1000 * X ^ 5 by
-          simp only [map_ofNat]; ring]
-    rw [show ∀ p : PowerSeries ℚ, p * (1 - X ^ 2 - C 10000 * X ^ 4 + C 10000 * X ^ 6)
-        = p - p * X ^ 2 - C 10000 * (p * X ^ 4) + C 10000 * (p * X ^ 6) from fun p => by ring]
+    ring_nf
     ext n
-    simp only [map_sub, map_add, coeff_C_mul, coeff_mul_X_pow', coeff_one, coeff_mk]
-    rcases n with _ | _ | _ | _ | _ | _ | n
-    · simp [v0]
-    · simp [v1]
-    · simp [v0, v2]; norm_num
-    · simp [v1, v3]; norm_num
-    · simp [v0, v2, v4]; norm_num
-    · simp [v1, v3, v5]; norm_num
-    · have := recur n
-      simp only [show n + 1 + 1 + 1 + 1 + 1 + 1 = n + 6 by ring]
-      simp
-      rw [this]
-      push_cast
-      ring
+    rcases n with _ | _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, recur, v0, v1, v2, v3, v4, v5] <;> ring
   · intro n
     obtain ⟨k, r, hr, rfl⟩ : ∃ k r, r < 4 ∧ n = 4 * k + r := ⟨n / 4, n % 4, Nat.mod_lt _ (by norm_num), by omega⟩
     have hA := a_closed (4 * k + r)
