@@ -331,35 +331,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a248121.main := by
   · intro n hn
     simp only [ha]
     exact b_rec n hn
-  · ext n
-    have hpoly :
-        (1 - (PowerSeries.X : PowerSeries ℤ)) ^ 3 *
-            (1 + PowerSeries.X + PowerSeries.X ^ 2) * PowerSeries.mk OMA.S_oeis_a248121.a =
-          PowerSeries.mk OMA.S_oeis_a248121.a -
-            (2 : ℕ) • (PowerSeries.mk OMA.S_oeis_a248121.a * PowerSeries.X ^ 1) +
-            PowerSeries.mk OMA.S_oeis_a248121.a * PowerSeries.X ^ 2 -
-            PowerSeries.mk OMA.S_oeis_a248121.a * PowerSeries.X ^ 3 +
-            (2 : ℕ) • (PowerSeries.mk OMA.S_oeis_a248121.a * PowerSeries.X ^ 4) -
-            PowerSeries.mk OMA.S_oeis_a248121.a * PowerSeries.X ^ 5 := by
-      simp only [nsmul_eq_mul, Nat.cast_ofNat, pow_one]
-      ring
-    have hrhs :
-        (PowerSeries.X : PowerSeries ℤ) * (PowerSeries.X + 1) ^ 2 * (PowerSeries.X + 2) =
-          (2 : ℕ) • PowerSeries.X ^ 1 + (5 : ℕ) • PowerSeries.X ^ 2 +
-            (4 : ℕ) • PowerSeries.X ^ 3 + PowerSeries.X ^ 4 := by
-      simp only [nsmul_eq_mul, Nat.cast_ofNat, pow_one]
-      ring
-    rw [hpoly, hrhs]
-    simp only [map_sub, map_add, map_nsmul, PowerSeries.coeff_mul_X_pow',
-      PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-    simp only [nsmul_eq_mul, Nat.cast_ofNat]
-    rcases le_or_gt n 5 with hn | hn
-    · interval_cases n <;> simp [ha, b]
-    · have hrec := b_rec n hn
-      have hs : ¬(n = 1) ∧ ¬(n = 2) ∧ ¬(n = 3) ∧ ¬(n = 4) := by omega
-      have h1 : 1 ≤ n := by omega
-      have h2 : 2 ≤ n := by omega
-      have h3 : 3 ≤ n := by omega
-      have h5 : 5 ≤ n := by omega
-      simp only [h1, h2, h3, h5, hs, ↓reduceIte, ha]
-      omega
+  · rw [funext ha]
+    ring_nf
+    ext n
+    rcases n with _ | _ | _ | _ | _ | _ | n <;> simp [PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_X, ← map_ofNat PowerSeries.C, PowerSeries.coeff_mul_C, PowerSeries.coeff_succ_mul_X, PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_C_mul, -eq_intCast, b_add_three] <;> first | ring1 | simp [b]
