@@ -20,18 +20,9 @@ lemma red (n : ℕ) : ∃ s : ℤ[X],
     simp only [w, map_add]
     ring
 
-lemma q_monic : (X ^ 2 - X - 1 : ℤ[X]).Monic := by
-  have e : (X ^ 2 - X - 1 : ℤ[X]) = X ^ 2 - (X + C 1) := by simp; ring
-  rw [e]
-  apply monic_X_pow_sub
-  rw [degree_X_add_C]
-  norm_num
+lemma q_monic : (X ^ 2 - X - 1 : ℤ[X]).Monic := by monicity!
 
-lemma q_degree : (X ^ 2 - X - 1 : ℤ[X]).degree = 2 := by
-  have e : (X ^ 2 - X - 1 : ℤ[X]) = X ^ 2 - (X + C 1) := by simp; ring
-  rw [e, degree_sub_eq_left_of_degree_lt] <;> rw [degree_X_pow] <;> try rfl
-  rw [degree_X_add_C]
-  norm_num
+lemma q_degree : (X ^ 2 - X - 1 : ℤ[X]).degree = 2 := by compute_degree!
 
 lemma rem (n : ℕ) : p n %ₘ (X ^ 2 - X - 1) = C (w n).2 * X + C (w n).1 := by
   obtain ⟨s, hs⟩ := red n
@@ -44,34 +35,15 @@ lemma a_eq (n : ℕ) : a n = (w n).1 := by
   unfold a
   rw [rem]; simp
 
-lemma fibz (m : ℕ) : (Nat.fib (m + 2) : ℤ) = (Nat.fib (m + 1) : ℤ) + (Nat.fib m : ℤ) := by
-  rw [Nat.fib_add_two]
-  push_cast
-  ring
-
 lemma key : ∀ n : ℕ, (w n).1 = (Nat.fib (n + 3) : ℤ) + 5 * (Nat.fib (n + 2) : ℤ) - 2 * (Nat.fib (n + 1) : ℤ) - 4 ∧
     (w n).2 = (Nat.fib (n + 4) : ℤ) + 5 * (Nat.fib (n + 3) : ℤ) - 2 * (Nat.fib (n + 2) : ℤ) - 4 * (n : ℤ) - 11 := by
   intro n
   induction n with
-  | zero =>
-    have h1 : Nat.fib 1 = 1 := rfl
-    have h2 : Nat.fib 2 = 1 := rfl
-    have h3 : Nat.fib 3 = 2 := rfl
-    have h4 : Nat.fib 4 = 3 := rfl
-    constructor <;> simp [w, h1, h2, h3, h4]
+  | zero => simp [w, Nat.fib_add_two]
   | succ n ih =>
-    obtain ⟨hu, hv⟩ := ih
-    have f3 : (Nat.fib (n + 3) : ℤ) = (Nat.fib (n + 2) : ℤ) + (Nat.fib (n + 1) : ℤ) := fibz (n + 1)
-    have f4 : (Nat.fib (n + 4) : ℤ) = (Nat.fib (n + 3) : ℤ) + (Nat.fib (n + 2) : ℤ) := fibz (n + 2)
-    have f5 : (Nat.fib (n + 5) : ℤ) = (Nat.fib (n + 4) : ℤ) + (Nat.fib (n + 3) : ℤ) := fibz (n + 3)
-    constructor
-    · show (w (n + 1)).1 = (Nat.fib (n + 4) : ℤ) + 5 * (Nat.fib (n + 3) : ℤ) - 2 * (Nat.fib (n + 2) : ℤ) - 4
-      simp only [w, hv]
-      linarith
-    · show (w (n + 1)).2 = (Nat.fib (n + 5) : ℤ) + 5 * (Nat.fib (n + 4) : ℤ) - 2 * (Nat.fib (n + 3) : ℤ) - 4 * ((n : ℤ) + 1) - 11
-      simp only [w, hu, hv]
-      linarith
-
+    simp only [w, ih.1, ih.2, Nat.fib_add_two]
+    push_cast
+    constructor <;> ring
 end OMA.P192752
 
 open OMA.S_oeis_a192752 OMA.P192752 in
