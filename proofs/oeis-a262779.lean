@@ -92,27 +92,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a262779.main := by
   refine ⟨fun n hn => ?_, ?_⟩
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
     simpa using rec m
-  · have hX : (PowerSeries.mk fun n => (a n : ℚ)) * ((1 - X) * (1 - 100 * X)) =
-        PowerSeries.mk (fun n => (a n : ℚ))
-          - C (101 : ℚ) * (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 1)
-          + C (100 : ℚ) * (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 2) := by
-      simp only [map_ofNat]
-      ring
-    rw [hX, show (1 + 9 * X + X ^ 2 : PowerSeries ℚ) = 1 + C (9 : ℚ) * X ^ 1 + X ^ 2 by
-      simp only [map_ofNat]; ring]
-    ext k
-    simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', coeff_mk]
-    rcases k with _ | _ | _ | m
-    · simp [a_zero]
-    · simp [a_zero, a_one, coeff_X_pow]
-      norm_num
-    · simp [a_zero, a_one, a_two, coeff_X_pow]
-      norm_num
-    · have h := rec m
-      have e1 : m + 3 - 1 = m + 2 := by omega
-      have e2 : m + 3 - 2 = m + 1 := by omega
-      simp only [e1, e2, show 1 ≤ m + 3 by omega, show 2 ≤ m + 3 by omega, if_true]
-      have hq : ((a (m + 3) : ℤ) : ℚ) = 101 * (a (m + 2) : ℚ) - 100 * (a (m + 1) : ℚ) := by
-        exact_mod_cast h
-      rw [hq]
-      simp [coeff_X_pow, coeff_one]
+  · ring_nf
+    ext n
+    rcases n with _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, rec, a_zero, a_one, a_two] <;> ring
