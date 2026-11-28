@@ -67,27 +67,11 @@ private theorem recurrence (n : ℕ) (hn : 2 < n) :
 
 private theorem generating_function :
     series * ((1-X)*(1-4*X)) = 1 + 8*X^2 := by
-  have h : series * ((1-X)*(1-4*X)) =
-      series - C (5 : ℤ) * (series * X) + C (4 : ℤ) * (series * X^2) := by
-    rw [map_ofNat C 5, map_ofNat C 4]
-    ring
-  have h8 : C (8 : ℤ) = (8 : PowerSeries ℤ) := map_ofNat C 8
-  rw [h, ← h8]
+  have r (k : ℕ) : (a (k + 3) : ℤ) = 5 * a (k + 2) - 4 * a (k + 1) := recurrence (k + 3) (by omega)
+  simp only [series, map_ofNat]
+  ring_nf
   ext n
-  simp only [map_add, map_sub]
-  rw [coeff_C_mul_X_pow]
-  simp only [coeff_C_mul, coeff_mul_X_pow', coeff_one]
-  have a0 : a 0 = 1 := by decide
-  have a1 : a 1 = 5 := by decide
-  have a2 : a 2 = 29 := by decide
-  rcases n with _ | _ | _ | k
-  · norm_num [coeff_zero_mul_X, series, coeff_mk, a0]
-  · norm_num [coeff_succ_mul_X, series, coeff_mk, a0, a1]
-  · norm_num [coeff_succ_mul_X, series, coeff_mk, a0, a1, a2]
-  · have hr := recurrence (k+3) (by omega)
-    change (a (k+3) : ℤ) = 5*(a (k+2) : ℤ) - 4*(a (k+1) : ℤ) at hr
-    simp [coeff_succ_mul_X, series, show 2 ≤ k+1+1+1 by omega, show k+1+1+1 ≠ 2 by omega]
-    linarith only [hr]
+  rcases n with _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, -eq_intCast, r] <;> first | ring1 | decide
 
 end Rule243Proof
 
