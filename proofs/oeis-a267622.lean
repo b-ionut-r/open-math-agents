@@ -75,30 +75,14 @@ theorem recur (m : ℕ) : (a (m + 3) : ℤ) = 101 * (a (m + 2) : ℤ) - 100 * (a
 
 end R187
 
-open PowerSeries in
+open PowerSeries OMA.S_oeis_a267622 R187 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a267622.main := by
-  open OMA.S_oeis_a267622 R187 in
-  refine ⟨?_, ?_⟩
-  · intro n hn
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-    rw [show m + 3 - 1 = m + 2 by omega, show m + 3 - 2 = m + 1 by omega]
-    exact recur m
+  refine ⟨fun n hn => ?_, ?_⟩
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
+    simp [recur]
   · have h1 : (a 1 : ℤ) = 101 := by have := ha 0; norm_num at this; linarith
     have h2 : (a 2 : ℤ) = 10111 := by have := ha 1; norm_num at this; linarith
-    rw [show ((1 - X) * (1 - 100 * X) : PowerSeries ℤ)
-        = 1 - C 101 * X ^ 1 + C 100 * X ^ 2 by simp only [map_ofNat]; ring,
-      show (1 + 10 * X ^ 2 : PowerSeries ℤ) = 1 + X ^ 2 * C 10 by rw [map_ofNat]; ring]
-    rw [show ∀ p : PowerSeries ℤ, p * (1 - C 101 * X ^ 1 + C 100 * X ^ 2)
-        = p - C 101 * (p * X ^ 1) + C 100 * (p * X ^ 2) from fun p => by ring]
+    simp only [series, map_ofNat]
+    ring_nf
     ext n
-    simp only [series, map_sub, map_add, coeff_C_mul, coeff_mul_X_pow', coeff_one, coeff_mk,
-      coeff_mul_C, coeff_X_pow]
-    rcases n with _ | _ | _ | n
-    · simp [ha0]
-    · simp [ha0, h1]
-    · simp [ha0, h1, h2, coeff_C]
-    · have := recur n
-      simp only [show n + 1 + 1 + 1 = n + 3 by ring]
-      simp [coeff_C]
-      rw [this]
-      ring
+    rcases n with _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, -eq_intCast, recur, ha0, h1, h2] <;> ring
