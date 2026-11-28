@@ -28,15 +28,11 @@ lemma key (h0 : coeff 0 L = 0) (m : ℕ) :
   by_contra h
   exact hd (by rw [high h0 m d (by omega), smul_zero])
 
-lemma c22 (h0 : coeff 0 L = 0) : coeff 2 (L ^ 2) = coeff 1 L ^ 2 := by
-  rw [pow_two, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  simp [Finset.sum_range_succ, h0]
-  ring
-
 lemma E2 (h0 : coeff 0 L = 0) :
     coeff 2 (subst L (exp ℚ)) = coeff 2 L + coeff 1 L ^ 2 / 2 := by
   rw [key h0]
-  simp [Finset.sum_range_succ, coeff_exp, c22 h0, Nat.factorial]
+  simp [Finset.sum_range_succ, coeff_exp, pow_succ, coeff_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, h0, Nat.factorial, coeff_one]
   ring
 
 end OMA.Hanna
