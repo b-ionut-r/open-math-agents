@@ -54,12 +54,7 @@ end OMAA192466Helpers
 theorem OMA.solution : type_of% @OMA.S_oeis_a192466.main := by
   refine ⟨fun n _ => OMAA192466Helpers.a_closed n, fun n hn => ?_⟩
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
-  simp only [show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega,
-    show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega]
-  have : (OMA.S_oeis_a192466.a (m + 5) : ℚ) = 6 * OMA.S_oeis_a192466.a (m + 4) -
-      7 * OMA.S_oeis_a192466.a (m + 3) - 6 * OMA.S_oeis_a192466.a (m + 2) +
-      8 * OMA.S_oeis_a192466.a (m + 1) := by
-    rw [OMAA192466Helpers.a_closed, OMAA192466Helpers.a_closed, OMAA192466Helpers.a_closed,
-      OMAA192466Helpers.a_closed, OMAA192466Helpers.a_closed]
-    ring
-  exact_mod_cast this
+  have h := OMAA192466Helpers.three_a
+  have := h (m + 5); have := h (m + 4); have := h (m + 3); have := h (m + 2); have := h (m + 1)
+  simp [pow_succ] at *
+  linarith
