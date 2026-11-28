@@ -193,23 +193,14 @@ open PowerSeries
 
 lemma generating :
     (1-2*X+2*X^3-X^4)*series = 4*X^2-X^3-2*X^4+2*X^5 := by
-  have c2 : (2 : PowerSeries ℚ) = C 2 := (map_ofNat C 2).symm
-  have c4 : (4 : PowerSeries ℚ) = C 4 := (map_ofNat C 4).symm
-  ext n
-  simp only [sub_mul,add_mul,one_mul,mul_assoc, c2,c4,map_sub,map_add,coeff_C_mul,
-    coeff_X_pow_mul',coeff_X_pow,series,coeff_mk]
-  by_cases hn : n < 6
-  · obtain ⟨h0,h1,h2,h3,h4,h5⟩ := small
-    interval_cases n <;> norm_num [h0,h1,h2,h3,h4,h5]
-  · obtain ⟨k,rfl⟩ : ∃ k, n=k+6 := ⟨n-6,by omega⟩
-    simp only [if_pos (by omega : 3 ≤ k+6), if_pos (by omega : 4 ≤ k+6),
-      if_neg (by omega : ¬ k+6 = 2), if_neg (by omega : ¬ k+6 = 3),
-      if_neg (by omega : ¬ k+6 = 4), if_neg (by omega : ¬ k+6 = 5)]
-    norm_num
-    rw [show k+6-3 = k+3 by omega, show k+6-4 = k+2 by omega]
-    have hr : (term (k+6) : ℚ) + 2*term (k+3) = 2*term (k+5)+term (k+2) := by
-      exact_mod_cast recurrence k
+  have r (k : ℕ) : (term (k + 6) : ℚ) = 2 * term (k + 5) + term (k + 2) - 2 * term (k + 3) := by
+    have h := congrArg (Nat.cast : ℕ → ℚ) (recurrence k)
+    push_cast at h
     linarith
+  obtain ⟨h0, h1, h2, h3, h4, h5⟩ := small
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, series, r, h0, h1, h2, h3, h4, h5] <;> ring
 
 end OMA.Markov
 
