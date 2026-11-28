@@ -79,34 +79,14 @@ theorem a_val (n : ℕ) : a n = 4 * (((n + 2) / (if (n + 2) % 5 = 0 then 5 else 
 open PowerSeries in
 theorem part3 : series * ((X - 1)^2 * (X^4 + X^3 + X^2 + X + 1)^2) =
       -4 * X * (-3 - 4*X - X^2 - 6*X^3 - 7*X^4 - 2*X^5 - X^6 + X^8 + 2*X^9) := by
-  have hden : ((X - 1)^2 * (X^4 + X^3 + X^2 + X + 1)^2 : PowerSeries ℚ) =
-      1 - C (2 : ℚ) * X ^ 5 + X ^ 10 := by
-    simp only [map_ofNat]
-    ring
-  have hnum : (-4 * X * (-3 - 4*X - X^2 - 6*X^3 - 7*X^4 - 2*X^5 - X^6 + X^8 + 2*X^9) :
-      PowerSeries ℚ) =
-      C (12 : ℚ) * X ^ 1 + C (16 : ℚ) * X ^ 2 + C (4 : ℚ) * X ^ 3 + C (24 : ℚ) * X ^ 4 +
-      C (28 : ℚ) * X ^ 5 + C (8 : ℚ) * X ^ 6 + C (4 : ℚ) * X ^ 7 + C (-4 : ℚ) * X ^ 9 +
-      C (-8 : ℚ) * X ^ 10 := by
-    simp only [map_neg, map_ofNat]
-    ring
-  rw [hden, hnum]
+  have r (k : ℕ) : (a (k + 11) : ℚ) = 2 * a (k + 6) - a (k + 1) := by
+    have := part2 (k + 11) (by omega)
+    simp at this
+    exact_mod_cast this
+  ring_nf
   ext n
-  rw [mul_add, mul_sub, mul_one, mul_comm (C (2 : ℚ)) (X ^ 5), ← mul_assoc, map_add, map_sub,
-    coeff_mul_C, coeff_mul_X_pow', coeff_mul_X_pow']
-  simp only [map_add, coeff_C_mul_X_pow, series, coeff_mk]
-  rcases Nat.lt_or_ge n 11 with h | h
-  · interval_cases n <;> norm_num [a_val]
-  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 11 := ⟨n - 11, by omega⟩
-    simp only [show 5 ≤ k + 11 by omega, show 10 ≤ k + 11 by omega, show k + 11 ≠ 0 by omega,
-      show k + 11 - 5 ≠ 0 by omega, show k + 11 - 10 ≠ 0 by omega, show k + 11 ≠ 1 by omega,
-      show k + 11 ≠ 2 by omega, show k + 11 ≠ 3 by omega, show k + 11 ≠ 4 by omega,
-      show k + 11 ≠ 5 by omega, show k + 11 ≠ 6 by omega, show k + 11 ≠ 7 by omega,
-      show k + 11 ≠ 9 by omega, show k + 11 ≠ 10 by omega, ↓reduceIte]
-    rw [part2 (k + 11) (by omega)]
-    push_cast
-    ring
-
+  rcases n with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | n <;> simp [series, coeff_mul_X_pow',
+    coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, r] <;> first | ring1 | norm_num [a_val]
 
 end OMA.P_oeis_a175784
 
