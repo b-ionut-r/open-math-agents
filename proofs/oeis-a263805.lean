@@ -140,43 +140,18 @@ theorem recur (m : ℕ) :
 
 end R157
 
-open PowerSeries in
+open PowerSeries OMA.S_oeis_a263805 R157 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a263805.main := by
-  open OMA.S_oeis_a263805 R157 in
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro n hn
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
-    rw [show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega,
-      show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega]
-    exact recur m
+  refine ⟨fun n hn => ?_, ?_, ?_, ?_⟩
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
+    simp [recur]
   · have h1 : a 1 = 11 := by have := ha_odd 0; norm_num at this; linarith
     have h2 : a 2 = 111 := by have := ha_even 0; norm_num at this; linarith
     have h3 : a 3 = 101111 := by have := ha_odd 1; norm_num at this; linarith
     have h4 : a 4 = 1011111 := by have := ha_even 1; norm_num at this; linarith
-    rw [show ((1 - X) * (1 - 10 * X) * (1 - 100 * X) * (1 + 100 * X) : PowerSeries ℚ)
-        = 1 - C 11 * X ^ 1 - C 9990 * X ^ 2 + C 110000 * X ^ 3 - C 100000 * X ^ 4 by
-          simp only [map_ofNat]; ring,
-      show (1 - 10000 * X ^ 2 + 100000 * X ^ 3 - 100000 * X ^ 4 : PowerSeries ℚ)
-        = 1 - C 10000 * X ^ 2 + C 100000 * X ^ 3 - C 100000 * X ^ 4 by simp only [map_ofNat]]
-    rw [show ∀ p : PowerSeries ℚ,
-        p * (1 - C 11 * X ^ 1 - C 9990 * X ^ 2 + C 110000 * X ^ 3 - C 100000 * X ^ 4)
-        = p - C 11 * (p * X ^ 1) - C 9990 * (p * X ^ 2) + C 110000 * (p * X ^ 3)
-          - C 100000 * (p * X ^ 4)
-        from fun p => by ring]
+    ring_nf
     ext n
-    simp only [map_sub, map_add, coeff_C_mul, coeff_mul_X_pow', coeff_one, coeff_mk]
-    rcases n with _ | _ | _ | _ | _ | n
-    · simp [ha_zero]
-    · simp [ha_zero, h1]
-    · simp [ha_zero, h1, h2]; norm_num
-    · simp [ha_zero, h1, h2, h3]; norm_num
-    · simp [ha_zero, h1, h2, h3, h4]; norm_num
-    · have := recur n
-      simp only [show n + 1 + 1 + 1 + 1 + 1 = n + 5 by ring]
-      simp
-      rw [this]
-      push_cast
-      ring
+    rcases n with _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, recur, ha_zero, h1, h2, h3, h4] <;> ring
   · rintro n ⟨k, rfl⟩
     have hq : (891 : ℚ) * (a (2 * k + 1) : ℚ) =
         99 * ((10 : ℚ) ^ (2 * k + 2) - 1) + 9 * (10 : ℚ) ^ (2 * k + 2) * ((10 : ℚ) ^ (2 * k + 1) - 10) := by
