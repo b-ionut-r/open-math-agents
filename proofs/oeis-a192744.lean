@@ -16,27 +16,8 @@ open Polynomial S_oeis_a192744
 /-- The quadratic used to reduce the sequence polynomials. -/
 noncomputable def q : ℤ[X] := X ^ 2 - X - 1
 
-/-- Adding a constant to X leaves the degree at most one. -/
-lemma degree_linear_le (c : ℤ) : degree (X + C c) ≤ (1 : WithBot ℕ) := by
-  apply degree_add_le_of_degree_le
-  · rw [degree_X]
-    exact le_rfl
-  · exact degree_C_le.trans (by decide : (0 : WithBot ℕ) ≤ 1)
-
-/-- The divisor has degree two. -/
-lemma degree_q : degree q = (2 : WithBot ℕ) := by
-  have h : degree (X + (1 : ℤ[X])) < (2 : WithBot ℕ) := by
-    simpa using (degree_linear_le 1).trans_lt (by decide : (1 : WithBot ℕ) < 2)
-  rw [q, sub_sub, degree_sub_eq_left_of_degree_lt]
-  · simp
-  · simpa using h
-
-/-- The divisor is monic, as its degree-two term has coefficient one. -/
-lemma monic_q : q.Monic := by
-  rw [q, sub_sub]
-  exact monic_X_pow_sub (by
-    simpa using (degree_linear_le 1).trans_lt (by decide : (1 : WithBot ℕ) < 2))
-
+lemma degree_q : degree q = (2 : WithBot ℕ) := by unfold q; compute_degree!
+lemma monic_q : q.Monic := by unfold q; monicity!
 /-- The two-step difference reduces to a linear polynomial in X. -/
 lemma fib_step (n : ℕ) :
     a (n + 2) - a (n + 1) - a n =
