@@ -20,32 +20,19 @@ private theorem closed (r : ℕ) : v (r+1)+1 = 2*(1+2*X)^r := by
         linear_combination eliminate_u r
       _ = _ := by rw [ih,pow_succ]; ring
 
-private theorem coefficients (r k : ℕ) :
-    ((1+2*X : ℤ[X])^r).coeff k = 2^k*(r.choose k : ℤ) := by
-  induction r generalizing k with
-  | zero => cases k <;> simp [Polynomial.coeff_one]
-  | succ r ih =>
-    rw [pow_succ, mul_add, mul_one, ← mul_assoc, coeff_add]
-    cases k with
-    | zero => simp [ih]
-    | succ k =>
-      simp only [coeff_mul_X, coeff_mul_ofNat, ih, Nat.choose_succ_succ, Nat.cast_add,
-        pow_succ (2 : ℤ) k]
-      ring
-
 theorem OMA.solution : type_of% @OMA.S_oeis_a210196.main := by
   rintro (_ | r) hn
   · omega
-  have co (k : ℕ) := congrArg (fun P : ℤ[X] => P.coeff k) (closed r)
-  simp only [coeff_add, coeff_ofNat_mul, coefficients] at co
-  constructor
-  · have e := co 0
-    simp [T] at e ⊢
-    omega
-  · rintro (_ | k) hk _
-    · omega
-    have e := co (k+1)
-    simp only [Polynomial.coeff_one, Nat.succ_ne_zero, ↓reduceIte, add_zero] at e
-    change (v (r+1)).coeff (k+1) = _
-    rw [e, Nat.add_sub_cancel, pow_succ (2:ℤ) (k+1)]
-    ring
+  have co (k : ℕ) : (v (r + 1)).coeff k + (if k = 0 then 1 else 0) = 2 * (2 ^ k * r.choose k) := by
+    rw [← coeff_one, ← coeff_add, closed, coeff_ofNat_mul, add_comm, add_pow]
+    simp_rw [finsetSum_coeff, one_pow, mul_one, mul_pow, show (2 : ℤ[X]) = C 2 from rfl, ← C_pow,
+      ← C_eq_natCast, mul_comm _ (C _), ← mul_assoc, ← C_mul, coeff_C_mul_X_pow]
+    rw [Finset.sum_ite_eq]
+    split_ifs with h
+    · ring
+    · simp [Nat.choose_eq_zero_of_lt (by simpa using h : r < k)]
+  refine ⟨by have := co 0; simp at this; simp [T]; omega, fun k hk _ => ?_⟩
+  have := co k
+  simp only [hk.ne', if_false, add_zero] at this
+  simp only [T, this, Nat.add_sub_cancel, pow_succ]
+  ring
