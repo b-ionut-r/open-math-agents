@@ -109,30 +109,11 @@ theorem recurrence (n : ℕ) (hn : 4 < n) :
 `A(x) (1+x)^2 (1-x)^3 = 1 + 3x - 2x^2 + x^3 + x^4`. -/
 theorem gf : mk (fun n => (a n : ℤ)) * ((1 + X) ^ 2 * (1 - X) ^ 3) =
     (1 + 3 * X - 2 * X ^ 2 + X ^ 3 + X ^ 4 : PowerSeries ℤ) := by
-  set A : PowerSeries ℤ := mk (fun n => (a n : ℤ)) with hA
-  have hD : A * ((1 + X) ^ 2 * (1 - X) ^ 3) =
-      A - A * X ^ 1 - A * X ^ 2 - A * X ^ 2 + A * X ^ 3 + A * X ^ 3 + A * X ^ 4 - A * X ^ 5 := by
-    ring
-  have hN : (1 + 3 * X - 2 * X ^ 2 + X ^ 3 + X ^ 4 : PowerSeries ℤ) =
-      1 + X ^ 1 + X ^ 1 + X ^ 1 - X ^ 2 - X ^ 2 + X ^ 3 + X ^ 4 := by ring
-  rw [hD, hN]
+  have r (k : ℕ) : (a (k + 5) : ℤ) = a (k + 4) + 2 * a (k + 3) - 2 * a (k + 2) - a (k + 1) + a k := by
+    simpa using recurrence (k + 5) (by omega)
+  ring_nf
   ext n
-  simp only [map_sub, map_add, coeff_mul_X_pow', hA, coeff_mk, coeff_one, coeff_X_pow]
-  have v : (List.range 5).map a = [1, 4, 4, 11, 11] := by
-    simp only [List.range_succ, List.range_zero, List.nil_append, List.map_cons, List.map_nil,
-      List.map_append]
-    simp [a, Finset.sum_range_succ, black_zero, black_pos]
-  simp only [List.map, List.range_succ, List.range_zero, List.nil_append, List.cons_append,
-    List.cons.injEq, List.map_append, List.map_cons, List.map_nil] at v
-  obtain ⟨v0, v1, v2, v3, v4, -⟩ := v
-  rcases Nat.lt_or_ge n 5 with h | h
-  · interval_cases n <;> simp [v0, v1, v2, v3, v4]
-  · have r := recurrence n (by omega)
-    simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega,
-      show 4 ≤ n by omega, show 5 ≤ n by omega, if_true, show n ≠ 0 by omega,
-      show n ≠ 1 by omega, show n ≠ 2 by omega, show n ≠ 3 by omega, show n ≠ 4 by omega,
-      if_false]
-    linear_combination r
+  rcases n with _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, -eq_intCast, r] <;> first | ring1 | simp [a, Finset.sum_range_succ, black_zero, black_pos]
 
 end OMA.S_oeis_a266438
 
