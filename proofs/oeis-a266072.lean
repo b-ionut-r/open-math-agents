@@ -62,27 +62,14 @@ lemma a_closed (n : ℕ) : a n = (n : ℤ) - (-1 : ℤ) ^ n * ((n : ℤ) - 1) :=
 
 end Aux
 
+open PowerSeries OMA.S_oeis_a266072 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a266072.main := by
-  open OMA.S_oeis_a266072 in
   refine ⟨a_closed, fun n hn => ?_, ?_⟩
   · rw [a_closed, a_closed, a_closed]
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
     simp only [Nat.reduceSubDiff, pow_add]
     push_cast
     ring_nf
-  · have hP : ((-1 : PowerSeries ℚ) + PowerSeries.X ^ 2) ^ 2 = 1 - 2 * PowerSeries.X ^ 2 + PowerSeries.X ^ 4 := by ring
-    have hQ : (1 + PowerSeries.X - PowerSeries.X ^ 2 + 3 * PowerSeries.X ^ 3 : PowerSeries ℚ)
-        = 1 + PowerSeries.X - PowerSeries.X ^ 2 + PowerSeries.C (3 : ℚ) * PowerSeries.X ^ 3 := by rw [map_ofNat]
-    have hM : PowerSeries.mk (fun n => (a n : ℚ)) * (1 - 2 * PowerSeries.X ^ 2 + PowerSeries.X ^ 4)
-        = PowerSeries.mk (fun n => (a n : ℚ)) - PowerSeries.C (2 : ℚ) * (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 2)
-          + PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 4 := by
-      simp only [map_ofNat]; ring
-    rw [hP, hM, hQ]
+  · ring_nf
     ext n
-    simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_one, PowerSeries.coeff_X, PowerSeries.coeff_X_pow, PowerSeries.coeff_C]
-    rcases n with _ | _ | _ | _ | m <;> try (norm_num [a_closed]; done)
-    simp only [Nat.reduceSubDiff, a_closed]
-    simp
-    push_cast
-    ring_nf
+    rcases n with _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, a_closed, pow_succ] <;> ring
