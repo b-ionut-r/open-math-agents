@@ -121,38 +121,12 @@ theorem recurrence (n : ℕ) (hn : 7 < n) : (a n : ℤ) = 2 * a (n - 2) - a (n -
       a_odd (n - 4) (by omega) (by omega)]
     norm_num
 
-lemma small : a 0 = 0 ∧ a 1 = 3 ∧ a 2 = 3 ∧ a 3 = 5 := by decide +kernel
-
-/-- Barker's generating function, as an identity of formal power series. -/
-theorem gf : PowerSeries.mk (fun n => (a n : ℤ)) * ((1 - X) ^ 2 * (1 + X) ^ 2) =
-    X * (3 + 3 * X - X ^ 2 - X ^ 3 - X ^ 4 + 2 * X ^ 5 - X ^ 6) := by
-  have hD : ((1 - X) ^ 2 * (1 + X) ^ 2 : ℤ⟦X⟧) = 1 - (X ^ 2 + X ^ 2) + X ^ 4 := by ring
-  have hN : (X * (3 + 3 * X - X ^ 2 - X ^ 3 - X ^ 4 + 2 * X ^ 5 - X ^ 6) : ℤ⟦X⟧) =
-      (X ^ 1 + X ^ 1 + X ^ 1) + (X ^ 2 + X ^ 2 + X ^ 2) - X ^ 3 - X ^ 4 - X ^ 5 +
-        (X ^ 6 + X ^ 6) - X ^ 7 := by ring
-  rw [hD, hN]
-  ext n
-  simp only [mul_sub, mul_add, mul_one, map_sub, map_add, coeff_mul_X_pow', coeff_mk,
-    coeff_X_pow]
-  obtain ⟨h0, h1, h2, h3⟩ := small
-  rcases Nat.lt_or_ge n 8 with hn | hn
-  · have h4 : a 4 = 5 := by rw [a_even 4 le_rfl rfl]
-    have h5 : a 5 = 6 := a_odd 5 (by norm_num) rfl
-    have h6 : a 6 = 9 := by rw [a_even 6 (by norm_num) rfl]
-    have h7 : a 7 = 6 := a_odd 7 (by norm_num) rfl
-    interval_cases n <;> simp [h0, h1, h2, h3, h4, h5, h6, h7]
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 8 := ⟨n - 8, by omega⟩
-    have := recurrence (m + 8) (by omega)
-    rw [show m + 8 - 2 = m + 6 by omega, show m + 8 - 4 = m + 4 by omega] at this
-    rw [if_pos (show 2 ≤ m + 8 by omega), if_pos (show 4 ≤ m + 8 by omega),
-      show m + 8 - 2 = m + 6 by omega, show m + 8 - 4 = m + 4 by omega]
-    rw [if_neg (show ¬ (m + 8 = 1) by omega), if_neg (show ¬ (m + 8 = 2) by omega),
-      if_neg (show ¬ (m + 8 = 3) by omega), if_neg (show ¬ (m + 8 = 4) by omega),
-      if_neg (show ¬ (m + 8 = 5) by omega), if_neg (show ¬ (m + 8 = 6) by omega),
-      if_neg (show ¬ (m + 8 = 7) by omega)]
-    linarith
-
 end OMA.S_oeis_a266251
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a266251.main :=
-  ⟨OMA.S_oeis_a266251.closed, OMA.S_oeis_a266251.recurrence, OMA.S_oeis_a266251.gf⟩
+open PowerSeries OMA.S_oeis_a266251 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a266251.main := by
+  have r (k : ℕ) : (a (k + 8) : ℤ) = 2 * a (k + 6) - a (k + 4) := by simpa using recurrence (k + 8) (by omega)
+  refine ⟨closed, recurrence, ?_⟩
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, -eq_intCast, r] <;> first | ring1 | decide +kernel
