@@ -1,44 +1,23 @@
 import OMAStatements.S_oeis_a299154
-import Mathlib
-
-/-!
-# Proof of OEIS-A299154 conjecture
-
-Credit: @AkiRA-COM-FP
--/
-
 open OMA.S_oeis_a299154
 
-private theorem iterate_digits (k m : ℕ) :
-    (Nat.iterate (fun j => (Nat.digits 10 j).sum) k m ≡ m [MOD 9]) ∧
-      (m < k + 10 → Nat.iterate (fun j => (Nat.digits 10 j).sum) k m < 10) := by
-  induction k generalizing m with
-  | zero => exact ⟨Nat.ModEq.refl m, fun h => by simpa using h⟩
-  | succ k ih =>
-    rw [Function.iterate_succ_apply]
-    obtain ⟨hmod, hbound⟩ := ih ((Nat.digits 10 m).sum)
-    refine ⟨hmod.trans (Nat.modEq_nine_digits_sum m).symm, fun hm => hbound ?_⟩
-    by_cases h : m < 10
-    · have hle := Nat.digit_sum_le 10 m
+theorem OMA.solution : type_of% @OMA.S_oeis_a299154.main := fun d hd => by
+  have it (k m : ℕ) : ((fun j => (Nat.digits 10 j).sum)^[k] m ≡ m [MOD 9]) ∧
+      (m < k + 10 → (fun j => (Nat.digits 10 j).sum)^[k] m < 10) := by
+    induction k generalizing m with
+    | zero => exact ⟨rfl, fun h => by simpa using h⟩
+    | succ k ih =>
+      refine ⟨(ih _).1.trans (Nat.modEq_nine_digits_sum m).symm, fun hm => (ih _).2 ?_⟩
+      show (Nat.digits 10 m).sum < k + 10
+      have := Nat.digit_sum_le 10 m
+      rcases Nat.lt_or_ge m 10 with h | h
+      · omega
+      rw [Nat.digits_def' (by decide) (by omega), List.sum_cons]
+      have := Nat.digit_sum_le 10 (m / 10)
       omega
-    · rw [Nat.digits_def' (by decide : 1 < 10) (by omega : 0 < m), List.sum_cons]
-      have hle := Nat.digit_sum_le 10 (m / 10)
-      omega
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a299154.main := by
-  intro d hd
   simp only [Finset.mem_insert, Finset.mem_singleton] at hd
-  have hc : d.Coprime 9 := by
-    rcases hd with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-  have hd₁ : 1 ≤ d := by omega
-  have hd₉ : d < 9 := by omega
-  refine (Nat.infinite_setOfPred_prime_and_modEq (by decide) hc).mono ?_
-  intro p hp
-  obtain ⟨hmod, hbound⟩ := iterate_digits p p
-  have hr : digitalRoot p < 10 := hbound (by omega)
-  have hres : digitalRoot p % 9 = d := by
-    calc
-      _ = p % 9 := hmod
-      _ = d % 9 := hp.2
-      _ = d := Nat.mod_eq_of_lt hd₉
-  exact ⟨hp.1, by omega⟩
+  refine (Nat.infinite_setOfPred_prime_and_modEq (by decide) (by
+    rcases hd with rfl | rfl | rfl | rfl | rfl | rfl <;> decide : d.Coprime 9)).mono fun p hp => ⟨hp.1, ?_⟩
+  have : digitalRoot p < 10 := (it p p).2 (by omega)
+  have : digitalRoot p % 9 = d % 9 := (it p p).1.trans hp.2
+  omega
