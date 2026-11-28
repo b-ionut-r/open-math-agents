@@ -1,34 +1,20 @@
 import OMAStatements.S_oeis_a025527
-
 open OMA.S_oeis_a025527
 
-private lemma totient_ratio (m : ℕ) :
-    m.factorial / L m = m.factorial.totient / (L m).totient := by
-  have hd : L m ∣ m.factorial := by
-    apply Finset.lcm_dvd
-    intro d hd
-    exact Nat.dvd_factorial (Finset.mem_Icc.mp hd).1 (Finset.mem_Icc.mp hd).2
-  have hL : 0 < L m := Nat.pos_of_dvd_of_pos hd (Nat.factorial_pos _)
-  have hpf : m.factorial.primeFactors = (L m).primeFactors := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a025527.main := fun p _ => by
+  set m := p - 1
+  have hd : L m ∣ m.factorial := Finset.lcm_dvd fun d hd =>
+    Nat.dvd_factorial (Finset.mem_Icc.1 hd).1 (Finset.mem_Icc.1 hd).2
+  have hL := Nat.pos_of_dvd_of_pos hd m.factorial_pos
+  have e : m.factorial.primeFactors = (L m).primeFactors := by
     ext q
-    rw [Nat.mem_primeFactors, Nat.mem_primeFactors]
-    constructor
-    · rintro ⟨hq, hdq, _⟩
-      refine ⟨hq, ?_, hL.ne'⟩
-      exact Finset.dvd_lcm (f := id) (Finset.mem_Icc.mpr ⟨hq.pos, hq.dvd_factorial.mp hdq⟩)
-    · rintro ⟨hq, hdq, _⟩
-      exact ⟨hq, hdq.trans hd, Nat.factorial_ne_zero m⟩
+    simp only [Nat.mem_primeFactors, ne_eq, m.factorial_ne_zero, hL.ne', not_false_eq_true,
+      and_true, and_congr_right_iff]
+    exact fun hq => ⟨fun h => Finset.dvd_lcm (f := id) (Finset.mem_Icc.2 ⟨hq.pos, hq.dvd_factorial.1 h⟩),
+      (·.trans hd)⟩
   obtain ⟨k, hk⟩ := hd
-  have hphi : m.factorial.totient = (L m).totient * k := by
-    have h : (m.factorial.totient : ℚ) = ((L m).totient : ℚ) * k := by
-      rw [Nat.totient_eq_mul_prod_factors, Nat.totient_eq_mul_prod_factors, hpf, hk]
-      push_cast
-      ring
+  have : m.factorial.totient = (L m).totient * k := by
+    have h : (m.factorial.totient : ℚ) = (L m).totient * k := by
+      rw [Nat.totient_eq_mul_prod_factors, Nat.totient_eq_mul_prod_factors, e, hk]; push_cast; ring
     exact_mod_cast h
-  rw [hphi, hk]
-  simp [hL, Nat.totient_pos.mpr hL]
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a025527.main := by
-  intro p _
-  exact totient_ratio (p - 1)
-
+  rw [this, hk, Nat.mul_div_cancel_left _ hL, Nat.mul_div_cancel_left _ (Nat.totient_pos.2 hL)]
