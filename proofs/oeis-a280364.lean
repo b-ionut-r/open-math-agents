@@ -225,54 +225,17 @@ lemma vals : a 0 = 0 ∧ a 1 = 12 ∧ a 2 = 35 ∧ a 3 = 56 ∧ a 4 = 99 ∧ a 5
   norm_num at h1 h2 h3 h4 h5
   exact ⟨by decide, h1, h2, h3, h4, h5⟩
 
-lemma coef_claim (n : ℕ) :
-    (a n : ℚ) - (if 1 ≤ n then (a (n - 1) : ℚ) else 0) -
-        2 * (if 2 ≤ n then (a (n - 2) : ℚ) else 0) +
-        2 * (if 3 ≤ n then (a (n - 3) : ℚ) else 0) +
-        (if 4 ≤ n then (a (n - 4) : ℚ) else 0) - (if 5 ≤ n then (a (n - 5) : ℚ) else 0) =
-      12 * (if n = 1 then 1 else 0) + 23 * (if n = 2 then 1 else 0) -
-        3 * (if n = 3 then 1 else 0) - 3 * (if n = 4 then 1 else 0) +
-        3 * (if n = 5 then 1 else 0) := by
-  obtain ⟨v0, v1, v2, v3, v4, v5⟩ := vals
-  by_cases h : 6 ≤ n
-  · have hr := rec3 n (by omega)
-    have hr' : (a n : ℚ) = (a (n - 1) : ℚ) + 2 * (a (n - 2) : ℚ) - 2 * (a (n - 3) : ℚ) -
-        (a (n - 4) : ℚ) + (a (n - 5) : ℚ) := by exact_mod_cast hr
-    have c1 : 1 ≤ n := by omega
-    have c2 : 2 ≤ n := by omega
-    have c3 : 3 ≤ n := by omega
-    have c4 : 4 ≤ n := by omega
-    have c5 : 5 ≤ n := by omega
-    have d1 : ¬ n = 1 := by omega
-    have d2 : ¬ n = 2 := by omega
-    have d3 : ¬ n = 3 := by omega
-    have d4 : ¬ n = 4 := by omega
-    have d5 : ¬ n = 5 := by omega
-    rw [if_pos c1, if_pos c2, if_pos c3, if_pos c4, if_pos c5, if_neg d1, if_neg d2, if_neg d3,
-      if_neg d4, if_neg d5]
-    linarith
-  · have h' : n ≤ 5 := by omega
-    interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5]
-
 lemma ogf_eq : ogf * ((1 - X) ^ 3 * (1 + X) ^ 2) =
     X * (12 + 23 * X - 3 * X ^ 2 - 3 * X ^ 3 + 3 * X ^ 4) := by
-  have e1 : ogf * ((1 - X) ^ 3 * (1 + X) ^ 2) =
-      ogf - ogf * X ^ 1 - C (2:ℚ) * (ogf * X ^ 2) + C (2:ℚ) * (ogf * X ^ 3) + ogf * X ^ 4 -
-        ogf * X ^ 5 := by
-    simp only [map_ofNat]
-    ring
-  have e2 : (X : PowerSeries ℚ) * (12 + 23 * X - 3 * X ^ 2 - 3 * X ^ 3 + 3 * X ^ 4) =
-      C (12:ℚ) * X ^ 1 + C (23:ℚ) * X ^ 2 - C (3:ℚ) * X ^ 3 - C (3:ℚ) * X ^ 4 +
-        C (3:ℚ) * X ^ 5 := by
-    simp only [map_ofNat]
-    ring
-  rw [e1, e2]
+  obtain ⟨v0, v1, v2, v3, v4, v5⟩ := vals
+  have r (k : ℕ) : (a (k + 6) : ℚ) =
+      a (k + 5) + 2 * a (k + 4) - 2 * a (k + 3) - a (k + 2) + a (k + 1) := by
+    have h := rec3 (k + 6) (by omega); simp at h; exact_mod_cast h
+  simp only [ogf]
+  ring_nf
   ext n
-  have hc : ∀ k, coeff k ogf = (a k : ℚ) := fun k => by simp [ogf]
-  conv_lhs => simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', hc]
-  conv_rhs => simp only [map_add, map_sub, coeff_C_mul, coeff_X_pow]
-  have h := coef_claim n
-  linarith
+  rcases n with _ | _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X,
+    ← map_ofNat C, coeff_mul_C, coeff_X_pow_mul', r, v0, v1, v2, v3, v4, v5] <;> ring
 
 end A280364
 
