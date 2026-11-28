@@ -204,44 +204,6 @@ theorem recurrence (n : ℕ) (hn : 4 < n) :
     linear_combination h0 - 10 * h1 - h2 + 10 * h3
   omega
 
-theorem gf_mul : A * ((1 - X) * (1 + X) * (1 - 10 * X)) = 1 - X ^ 2 + X ^ 4 := by
-  have hD : A * ((1 - X) * (1 + X) * (1 - 10 * X)) =
-      A - C 10 * (A * X ^ 1) - C 1 * (A * X ^ 2) + C 10 * (A * X ^ 3) := by
-    simp only [map_one, map_ofNat]
-    ring
-  have hN : (1 - X ^ 2 + X ^ 4 : ℚ⟦X⟧) = C 1 * X ^ 0 - C 1 * X ^ 2 + C 1 * X ^ 4 := by
-    simp only [map_one]
-    ring
-  rw [hD, hN]
-  ext m
-  simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', A, coeff_mk]
-  rcases Nat.lt_or_ge m 5 with hm | hm
-  · have e3 : (a 3 : ℚ) = 1000 := by
-      have := closed 3 (by norm_num); norm_num at this
-      have : (a 3 : ℤ) = 1000 := by linarith
-      exact_mod_cast this
-    have e4 : (a 4 : ℚ) = 10001 := by
-      have := closed 4 (by norm_num); norm_num at this
-      have : (a 4 : ℤ) = 10001 := by linarith
-      exact_mod_cast this
-    interval_cases m <;> norm_num [a0, a1, a2, e3, e4]
-  · have hr := recurrence m (by omega)
-    have hq : (a m : ℚ) = 10 * a (m - 1) + a (m - 2) - 10 * a (m - 3) := by exact_mod_cast hr
-    have h1 : 1 ≤ m := by omega
-    have h2 : 2 ≤ m := by omega
-    have h3 : 3 ≤ m := by omega
-    have h4 : 4 ≤ m := by omega
-    have k0 : m - 0 ≠ 0 := by omega
-    have k2 : m - 2 ≠ 0 := by omega
-    have k4 : m - 4 ≠ 0 := by omega
-    simp only [h1, h2, h3, h4, Nat.zero_le, k0, k2, k4, coeff_C, if_true, if_false, hq]
-    ring
-
-theorem proof : Conjecture := by
-  refine ⟨barker_closed, recurrence, ?_⟩
-  have h0 : constantCoeff ((1 - X) * (1 + X) * (1 - 10 * X) : ℚ⟦X⟧) ≠ 0 := by simp
-  rw [← gf_mul, mul_assoc, PowerSeries.mul_inv_cancel _ h0, mul_one]
-
 /-- Control: the first terms listed in the entry. -/
 theorem a_values : a 0 = 1 ∧ a 1 = 10 ∧ a 2 = 100 ∧ a 3 = 1000 ∧ a 4 = 10001 ∧
     a 5 = 100010 ∧ a 6 = 1000101 := by
@@ -251,6 +213,22 @@ theorem a_values : a 0 = 1 ∧ a 1 = 10 ∧ a 2 = 100 ∧ a 3 = 1000 ∧ a 4 = 1
   have h6 := closed 6 (by norm_num)
   norm_num at h3 h4 h5 h6
   refine ⟨a0, a1, a2, ?_, ?_, ?_, ?_⟩ <;> omega
+
+theorem gf_mul : A * ((1 - X) * (1 + X) * (1 - 10 * X)) = 1 - X ^ 2 + X ^ 4 := by
+  have r (k : ℕ) : (a (k + 5) : ℚ) = 10 * a (k + 4) + a (k + 3) - 10 * a (k + 2) := by
+    have h := recurrence (k + 5) (by omega)
+    simp at h
+    exact_mod_cast h
+  obtain ⟨-, -, -, e3, e4, -⟩ := a_values
+  simp only [A]
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, r, a0, a1, a2, e3, e4] <;> ring
+
+theorem proof : Conjecture := by
+  refine ⟨barker_closed, recurrence, ?_⟩
+  have h0 : constantCoeff ((1 - X) * (1 + X) * (1 - 10 * X) : ℚ⟦X⟧) ≠ 0 := by simp
+  rw [← gf_mul, mul_assoc, PowerSeries.mul_inv_cancel _ h0, mul_one]
 
 end OMA.S_oeis_a267044
 
