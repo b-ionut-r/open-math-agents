@@ -1,42 +1,19 @@
 import OMAStatements.S_oeis_a182515
 import Mathlib
 
-namespace OMA.A182515Proof
-
-open ArithmeticFunction
-
-theorem carm_dvd (C : ℕ) (h : OMA.S_oeis_a182515.IsCarmichael C) : carmichael C ∣ C - 1 := by
-  obtain ⟨h1, -, hb⟩ := h
-  have : NeZero C := ⟨by omega⟩
-  rw [carmichael_eq_exponent']
-  apply Monoid.exponent_dvd_of_forall_pow_eq_one
-  intro v
-  have hc := ZMod.val_coe_unit_coprime v
-  have hm := hb _ hc
-  have hz := (ZMod.natCast_eq_natCast_iff _ _ _).mpr hm
-  push_cast at hz
-  rw [ZMod.natCast_zmod_val] at hz
-  ext
-  push_cast
-  exact hz
-
-theorem prime_sub_dvd (C p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hpC : p ∣ C)
-    (h : OMA.S_oeis_a182515.IsCarmichael C) : p - 1 ∣ C - 1 := by
-  have h1 := carm_dvd C h
-  have h2 := carmichael_dvd hpC
-  have h3 := carmichael_pow_of_prime_ne_two 1 hp hp2
-  rw [pow_one, Nat.totient_prime hp] at h3
-  rw [← h3]
-  exact h2.trans h1
-
-end OMA.A182515Proof
-
 theorem OMA.solution : type_of% @OMA.S_oeis_a182515.main := by
-  intro C hC h23 h67
-  have b := OMA.A182515Proof.prime_sub_dvd C 67 (by norm_num) (by norm_num) h67 hC
-  have c := hC.1
-  have hd : 23 * 67 ∣ C := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h23 h67
-  obtain ⟨k, rfl⟩ := hd
-  have b' : 66 ∣ 23 * 67 * k - 1 := b
-  refine ⟨k / 66, ?_⟩
-  omega
+  rintro C ⟨h1, -, hF⟩ h23 h67
+  obtain ⟨e, r, hr, hCe⟩ := Nat.exists_eq_pow_mul_and_not_dvd (by omega : C ≠ 0) 67 (by norm_num)
+  obtain ⟨b, hb, hb'⟩ := Nat.chineseRemainder ((Nat.Prime.coprime_iff_not_dvd (by norm_num)).2 hr) 2 1
+  have hc : b.Coprime C := by
+    rw [hCe]
+    exact .mul_right (.pow_right e (by rw [Nat.Coprime, hb.gcd_eq]; norm_num))
+      (by rw [Nat.Coprime, hb'.gcd_eq]; simp)
+  have h := (hb.pow (C - 1)).symm.trans ((hF b hc).of_dvd h67)
+  unfold Nat.ModEq at h
+  rw [← Nat.div_add_mod (C - 1) 66, pow_add, pow_mul, Nat.mul_mod, Nat.pow_mod] at h
+  have : (C - 1) % 66 = 0 := by
+    have := Nat.mod_lt (C - 1) (show 66 > 0 by norm_num)
+    interval_cases (C - 1) % 66 <;> simp_all
+  obtain ⟨k, rfl⟩ := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h23 h67
+  exact ⟨k / 66, by omega⟩
