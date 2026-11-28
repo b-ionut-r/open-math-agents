@@ -683,81 +683,19 @@ private lemma count_formula (n : ℕ) : 4 * OMA.S_oeis_a243513.count n = 7 + 3 ^
 
 end OMA.P_oeis_a243513
 
+open PowerSeries OMA.S_oeis_a243513 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a243513.main := by
+  have f (n : ℕ) : 4 * (count n : ℚ) = 7 + 3 ^ n + 2 * n := by
+    exact_mod_cast OMA.P_oeis_a243513.count_formula n
+  have r (k : ℕ) : (count (k + 4) : ℚ) = 5 * count (k + 3) - 7 * count (k + 2) + 3 * count (k + 1) := by
+    have := f (k + 4); have := f (k + 3); have := f (k + 2); have := f (k + 1)
+    push_cast at *
+    simp only [pow_succ] at *
+    linarith
+  have c1 : (count 1 : ℚ) = 3 := by have := f 1; norm_num at this; linarith
+  have c2 : (count 2 : ℚ) = 5 := by have := f 2; norm_num at this; linarith
+  have c3 : (count 3 : ℚ) = 10 := by have := f 3; norm_num at this; linarith
   refine ⟨fun n _ => OMA.P_oeis_a243513.count_formula n, ?_⟩
-  let S := OMA.S_oeis_a243513.series
-  have hlhs : S * ((1 - PowerSeries.X) ^ 2 * (1 - 3 * PowerSeries.X)) =
-      S - PowerSeries.C (5 : ℚ) * (PowerSeries.X * S) +
-        PowerSeries.C (7 : ℚ) * (PowerSeries.X * (PowerSeries.X * S)) -
-        PowerSeries.C (3 : ℚ) * (PowerSeries.X * (PowerSeries.X * (PowerSeries.X * S))) := by
-    simp only [map_ofNat]
-    ring
-  have hrhs : PowerSeries.X * (3 - 10 * PowerSeries.X + 6 * PowerSeries.X ^ 2) =
-      PowerSeries.C (3 : ℚ) * PowerSeries.X -
-        PowerSeries.C (10 : ℚ) * PowerSeries.X ^ 2 +
-        PowerSeries.C (6 : ℚ) * PowerSeries.X ^ 3 := by
-    simp only [map_ofNat]
-    ring
-  change S * ((1 - PowerSeries.X) ^ 2 * (1 - 3 * PowerSeries.X)) =
-    PowerSeries.X * (3 - 10 * PowerSeries.X + 6 * PowerSeries.X ^ 2)
-  rw [hlhs, hrhs]
-  have hc1 : OMA.S_oeis_a243513.count 1 = 3 := by
-    have := OMA.P_oeis_a243513.count_formula 1; omega
-  have hc2 : OMA.S_oeis_a243513.count 2 = 5 := by
-    have := OMA.P_oeis_a243513.count_formula 2; omega
-  have hc3 : OMA.S_oeis_a243513.count 3 = 10 := by
-    have := OMA.P_oeis_a243513.count_formula 3; omega
-  have hcoeff0 : PowerSeries.coeff 0 OMA.S_oeis_a243513.series = 0 := by
-    simp [OMA.S_oeis_a243513.series]
-  have hcoeff : ∀ m : ℕ, 1 ≤ m →
-      PowerSeries.coeff m OMA.S_oeis_a243513.series = (OMA.S_oeis_a243513.count m : ℚ) := by
-    intro m hm
-    have hm0 : m ≠ 0 := by omega
-    simp [OMA.S_oeis_a243513.series, hm0]
-  ext m
-  by_cases hm4 : m < 4
-  · interval_cases m
-    · simp only [map_sub, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_zero_X_mul,
-        PowerSeries.coeff_zero_X, PowerSeries.coeff_X_pow]
-      dsimp only [S]
-      rw [hcoeff0]
-      norm_num
-    · simp only [map_sub, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul,
-        PowerSeries.coeff_zero_X_mul, PowerSeries.coeff_X, PowerSeries.coeff_X_pow]
-      dsimp only [S]
-      rw [hcoeff0, hcoeff 1 (by omega), hc1]
-      norm_num
-    · simp only [map_sub, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul,
-        PowerSeries.coeff_zero_X_mul, PowerSeries.coeff_X, PowerSeries.coeff_X_pow]
-      dsimp only [S]
-      rw [hcoeff0, hcoeff 1 (by omega), hcoeff 2 (by omega), hc1, hc2]
-      norm_num
-    · simp only [map_sub, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul,
-        PowerSeries.coeff_X, PowerSeries.coeff_X_pow]
-      dsimp only [S]
-      rw [hcoeff0, hcoeff 1 (by omega), hcoeff 2 (by omega), hcoeff 3 (by omega), hc1, hc2, hc3]
-      norm_num
-  · obtain ⟨k, rfl⟩ : ∃ k, m = k + 4 := ⟨m - 4, by omega⟩
-    simp only [map_sub, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul,
-      PowerSeries.coeff_X, PowerSeries.coeff_X_pow]
-    have hne1 : k + 4 ≠ 1 := by omega
-    have hne2 : k + 4 ≠ 2 := by omega
-    have hne3 : k + 4 ≠ 3 := by omega
-    simp only [hne1, hne2, hne3, ↓reduceIte]
-    dsimp only [S]
-    rw [hcoeff (k + 4) (by omega), hcoeff (k + 3) (by omega),
-      hcoeff (k + 2) (by omega), hcoeff (k + 1) (by omega)]
-    have h4 : (4 : ℚ) * (OMA.S_oeis_a243513.count (k + 4) : ℚ) =
-        7 + 3 ^ (k + 4) + 2 * ((k + 4 : ℕ) : ℚ) := by
-      exact_mod_cast OMA.P_oeis_a243513.count_formula (k + 4)
-    have h3 : (4 : ℚ) * (OMA.S_oeis_a243513.count (k + 3) : ℚ) =
-        7 + 3 ^ (k + 3) + 2 * ((k + 3 : ℕ) : ℚ) := by
-      exact_mod_cast OMA.P_oeis_a243513.count_formula (k + 3)
-    have h2 : (4 : ℚ) * (OMA.S_oeis_a243513.count (k + 2) : ℚ) =
-        7 + 3 ^ (k + 2) + 2 * ((k + 2 : ℕ) : ℚ) := by
-      exact_mod_cast OMA.P_oeis_a243513.count_formula (k + 2)
-    have h1 : (4 : ℚ) * (OMA.S_oeis_a243513.count (k + 1) : ℚ) =
-        7 + 3 ^ (k + 1) + 2 * ((k + 1 : ℕ) : ℚ) := by
-      exact_mod_cast OMA.P_oeis_a243513.count_formula (k + 1)
-    push_cast at h4 h3 h2 h1
-    linear_combination (1 / 4 : ℚ) * (h4 - 5 * h3 + 7 * h2 - 3 * h1)
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, series, r, c1, c2, c3] <;> ring
