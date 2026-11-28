@@ -248,73 +248,11 @@ private lemma a_three : a 3 = 95 := by
 private lemma gf_eq :
     PowerSeries.mk (fun n => (a n : ℚ)) * ((1 - X) * (1 - 4 * X) * (1 + 4 * X)) =
       1 + 4 * X - 2 * X ^ 2 + 12 * X ^ 3 := by
-  have hfactor : ((1 - X) * (1 - 4 * X) * (1 + 4 * X) : PowerSeries ℚ) =
-      1 - X - C (16 : ℚ) * X ^ 2 + C (16 : ℚ) * X ^ 3 := by
-    have h16 : C (16 : ℚ) = (16 : PowerSeries ℚ) := map_ofNat C 16
-    rw [h16]
-    ring
-  have hrhs_eq : (1 + 4 * X - 2 * X ^ 2 + 12 * X ^ 3 : PowerSeries ℚ) =
-      C (1 : ℚ) + C (4 : ℚ) * X ^ 1 - C (2 : ℚ) * X ^ 2 + C (12 : ℚ) * X ^ 3 := by
-    have h1 : C (1 : ℚ) = (1 : PowerSeries ℚ) := map_one C
-    have h4 : C (4 : ℚ) = (4 : PowerSeries ℚ) := map_ofNat C 4
-    have h2 : C (2 : ℚ) = (2 : PowerSeries ℚ) := map_ofNat C 2
-    have h12 : C (12 : ℚ) = (12 : PowerSeries ℚ) := map_ofNat C 12
-    rw [h1, h4, h2, h12, pow_one]
-  rw [hfactor, hrhs_eq]
+  have r (k : ℕ) : a (k + 4) = a (k + 3) + 16 * a (k + 2) - 16 * a (k + 1) := by
+    simpa using a_rec (k + 4) (by omega)
+  ring_nf
   ext n
-  have hcoeff_mul :
-      PowerSeries.coeff n (PowerSeries.mk (fun k => (a k : ℚ)) *
-          (1 - X - C (16 : ℚ) * X ^ 2 + C (16 : ℚ) * X ^ 3)) =
-        (a n : ℚ)
-        - (if 1 ≤ n then (a (n - 1) : ℚ) else 0)
-        - 16 * (if 2 ≤ n then (a (n - 2) : ℚ) else 0)
-        + 16 * (if 3 ≤ n then (a (n - 3) : ℚ) else 0) := by
-    have hdistrib :
-        PowerSeries.mk (fun k => (a k : ℚ)) *
-            (1 - X - C (16 : ℚ) * X ^ 2 + C (16 : ℚ) * X ^ 3) =
-          PowerSeries.mk (fun k => (a k : ℚ))
-          - PowerSeries.mk (fun k => (a k : ℚ)) * X
-          - C (16 : ℚ) * (PowerSeries.mk (fun k => (a k : ℚ)) * X ^ 2)
-          + C (16 : ℚ) * (PowerSeries.mk (fun k => (a k : ℚ)) * X ^ 3) := by
-      ring
-    rw [hdistrib]
-    simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mk]
-    have h1 : PowerSeries.coeff n (PowerSeries.mk (fun k => (a k : ℚ)) * X) =
-        if 1 ≤ n then (a (n - 1) : ℚ) else 0 := by
-      cases n with
-      | zero => simp
-      | succ m => simp [PowerSeries.coeff_succ_mul_X]
-    have h2 : PowerSeries.coeff n (PowerSeries.mk (fun k => (a k : ℚ)) * X ^ 2) =
-        if 2 ≤ n then (a (n - 2) : ℚ) else 0 := by
-      rw [PowerSeries.coeff_mul_X_pow']
-      simp
-    have h3 : PowerSeries.coeff n (PowerSeries.mk (fun k => (a k : ℚ)) * X ^ 3) =
-        if 3 ≤ n then (a (n - 3) : ℚ) else 0 := by
-      rw [PowerSeries.coeff_mul_X_pow']
-      simp
-    rw [h1, h2, h3]
-  have hcoeff_rhs :
-      PowerSeries.coeff n (C (1 : ℚ) + C (4 : ℚ) * X ^ 1 - C (2 : ℚ) * X ^ 2 + C (12 : ℚ) * X ^ 3) =
-        (if n = 0 then (1 : ℚ) else 0)
-        + (if n = 1 then (4 : ℚ) else 0)
-        - (if n = 2 then (2 : ℚ) else 0)
-        + (if n = 3 then (12 : ℚ) else 0) := by
-    simp only [map_add, map_sub, PowerSeries.coeff_C, PowerSeries.coeff_C_mul_X_pow]
-  rw [hcoeff_mul, hcoeff_rhs]
-  rcases n with _ | _ | _ | _ | n
-  · simp [a_zero]
-  · simp [a_one, a_zero]; norm_num
-  · simp [a_two, a_one, a_zero]; norm_num
-  · simp [a_three, a_two, a_one, a_zero]; norm_num
-  · have hr := a_rec (n + 4) (by omega)
-    have hrq : (a (n + 4) : ℚ) =
-        (a (n + 3) : ℚ) + 16 * (a (n + 2) : ℚ) - 16 * (a (n + 1) : ℚ) := by
-      exact_mod_cast hr
-    simp only [show 1 ≤ n + 4 by omega, show 2 ≤ n + 4 by omega, show 3 ≤ n + 4 by omega,
-      ite_true, show n + 4 - 1 = n + 3 by omega, show n + 4 - 2 = n + 2 by omega,
-      show n + 4 - 3 = n + 1 by omega, show n + 4 ≠ 0 by omega, show n + 4 ≠ 1 by omega,
-      show n + 4 ≠ 2 by omega, show n + 4 ≠ 3 by omega, ite_false]
-    linarith
+  rcases n with _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, r, a_zero, a_one, a_two, a_three] <;> ring
 
 private lemma a_odd_rat (n : ℕ) (hn : Odd n) :
     (a n : ℚ) = (3 * (4 : ℚ) ^ (((n : ℤ) - 1) / 2) * (2 : ℚ) ^ (n : ℤ) - 1 : ℚ) := by
