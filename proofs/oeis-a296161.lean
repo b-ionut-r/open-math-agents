@@ -1,48 +1,29 @@
 import OMAStatements.S_oeis_a296161
-
--- Original Lean proof: @ivillar.
--- Barker's recurrence equates consecutive second differences with step 4.
-
-namespace A296161Proof
-
 open OMA.S_oeis_a296161
 
-private theorem sumK (n m : ℕ) (hm : m ≤ n) :
-    ((∑ i ∈ Finset.Icc 1 m, (n - i) * (i % 2) : ℕ) : ℤ) =
-      (((m + 1) / 2 : ℕ) : ℤ) * n - (((m + 1) / 2 : ℕ) : ℤ) ^ 2 := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Finset.sum_Icc_succ_top (by omega), Nat.cast_add, ih (by omega), Nat.cast_mul,
-      Nat.cast_sub (show m + 1 ≤ n by omega)]
-    rcases Nat.mod_two_eq_zero_or_one (m + 1) with h | h
-    · simp [h, show (m + 1 + 1) / 2 = (m + 1) / 2 by omega]
-    · have e : ((m + 1 : ℕ) : ℤ) = 2 * (((m + 1) / 2 : ℕ) : ℤ) + 1 := by
-        exact_mod_cast (show m + 1 = 2 * ((m + 1) / 2) + 1 by omega)
-      rw [h, show (m + 1 + 1) / 2 = (m + 1) / 2 + 1 by omega]
-      push_cast at e ⊢
-      linear_combination -e
-
-private def k (n : ℕ) : ℕ := (n / 2 + 1) / 2
-
-private theorem closed (n : ℕ) : (a n : ℤ) = k n * (n : ℤ) - (k n : ℤ) ^ 2 :=
-  sumK n (n / 2) (Nat.div_le_self n 2)
-
-theorem secondDiff (m : ℕ) : (a (m + 8) : ℤ) - 2 * a (m + 4) + a m = 6 := by
-  have shift (d : ℕ) : k (m + 4 * d) = k m + d := by
-    unfold k
-    omega
-  simp only [closed, show k (m + 8) = k m + 2 from shift 2,
-    show k (m + 4) = k m + 1 from shift 1]
+theorem OMA.solution : type_of% @OMA.S_oeis_a296161.main := fun n hn => by
+  have s (x m : ℕ) (hm : m ≤ x) : ((∑ i ∈ Finset.Icc 1 m, (x - i) * (i % 2) : ℕ) : ℤ) =
+      ((m + 1) / 2 : ℕ) * x - (((m + 1) / 2 : ℕ) : ℤ) ^ 2 := by
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      rw [Finset.sum_Icc_succ_top (by omega), Nat.cast_add, ih (by omega), Nat.cast_mul,
+        Nat.cast_sub (show m + 1 ≤ x by omega)]
+      obtain ⟨K, h | h⟩ : ∃ K, m + 1 = 2 * K ∨ m + 1 = 2 * K + 1 := ⟨(m + 1) / 2, by omega⟩
+      · rw [show (m + 1 + 1) / 2 = K by omega, show (m + 1) / 2 = K by omega, h, Nat.mul_mod_right]
+        ring
+      · rw [show (m + 1 + 1) / 2 = K + 1 by omega, show (m + 1) / 2 = K by omega, h,
+          show (2 * K + 1) % 2 = 1 by omega]
+        push_cast
+        ring
+  have c (x : ℕ) : (a x : ℤ) = (((x / 2 + 1) / 2 : ℕ) : ℤ) * x - (((x / 2 + 1) / 2 : ℕ) : ℤ) ^ 2 :=
+    s x (x / 2) (Nat.div_le_self x 2)
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 9 := ⟨n - 9, by omega⟩
+  rw [show m + 9 - 1 = m + 8 from rfl, show m + 9 - 4 = m + 5 from rfl, show m + 9 - 5 = m + 4 from rfl,
+    show m + 9 - 8 = m + 1 from rfl, show m + 9 - 9 = m from rfl, c, c, c, c, c, c,
+    show ((m + 9) / 2 + 1) / 2 = ((m + 1) / 2 + 1) / 2 + 2 by omega,
+    show ((m + 8) / 2 + 1) / 2 = (m / 2 + 1) / 2 + 2 by omega,
+    show ((m + 5) / 2 + 1) / 2 = ((m + 1) / 2 + 1) / 2 + 1 by omega,
+    show ((m + 4) / 2 + 1) / 2 = (m / 2 + 1) / 2 + 1 by omega]
   push_cast
   ring
-
-end A296161Proof
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a296161.main := by
-  intro n hn
-  have h₀ := A296161Proof.secondDiff (n - 8)
-  have h₁ := A296161Proof.secondDiff (n - 9)
-  rw [show n - 8 + 8 = n by omega, show n - 8 + 4 = n - 4 by omega] at h₀
-  rw [show n - 9 + 8 = n - 1 by omega, show n - 9 + 4 = n - 5 by omega] at h₁
-  linear_combination h₀ - h₁
