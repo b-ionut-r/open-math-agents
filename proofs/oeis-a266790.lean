@@ -155,37 +155,17 @@ theorem closed_form (n : ℕ) (hn : 9 < n) :
       push_cast
       linear_combination 10 * ih
 
-/-- Barker's g.f. with the denominator cleared:
-`A(x) (1-x)(1+x)(1-10x) = 1 + x - x^3 - x^8 + x^9 + x^10 - x^12`. -/
-theorem gf : mk (fun n => (a n : ℤ)) * ((1 - X) * (1 + X) * (1 - 10 * X)) =
-    (1 + X - X ^ 3 - X ^ 8 + X ^ 9 + X ^ 10 - X ^ 12 : PowerSeries ℤ) := by
-  set A : PowerSeries ℤ := mk (fun n => (a n : ℤ)) with hA
-  have h10 : (C (10 : ℤ) : PowerSeries ℤ) = 10 := map_ofNat C 10
-  have hD : A * ((1 - X) * (1 + X) * (1 - 10 * X)) =
-      A - C 10 * (A * X ^ 1) - A * X ^ 2 + C 10 * (A * X ^ 3) := by rw [h10]; ring
-  have hN : (1 + X - X ^ 3 - X ^ 8 + X ^ 9 + X ^ 10 - X ^ 12 : PowerSeries ℤ) =
-      1 + X ^ 1 - X ^ 3 - X ^ 8 + X ^ 9 + X ^ 10 - X ^ 12 := by ring
-  rw [hD, hN]
-  ext n
-  simp only [map_sub, map_add, coeff_C_mul, coeff_mul_X_pow', hA, coeff_mk, coeff_one,
-    coeff_X_pow]
-  rcases Nat.lt_or_ge n 13 with h | h
-  · interval_cases n <;> simp [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12]
-  · have e1 : (a n : ℤ) = 10 * a (n - 1) + (if n % 2 = 1 then 1 else 0) := by
-      have := a_succ (n - 1)
-      rw [show n - 1 + 1 = n by omega, center n (by omega)] at this
-      rw [this]; push_cast; simp
-    have e3 : (a (n - 2) : ℤ) = 10 * a (n - 3) + (if n % 2 = 1 then 1 else 0) := by
-      have := a_succ (n - 3)
-      rw [show n - 3 + 1 = n - 2 by omega, center (n - 2) (by omega),
-        show (n - 2) % 2 = n % 2 by omega] at this
-      rw [this]; push_cast; simp
-    simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega, if_true,
-      show n ≠ 0 by omega, show n ≠ 1 by omega, show n ≠ 3 by omega, show n ≠ 8 by omega,
-      show n ≠ 9 by omega, show n ≠ 10 by omega, show n ≠ 12 by omega, if_false]
-    linear_combination e1 - e3
-
 end OMA.S_oeis_a266790
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a266790.main :=
-  ⟨OMA.S_oeis_a266790.closed_form, OMA.S_oeis_a266790.gf⟩
+open PowerSeries OMA.S_oeis_a266790 in
+set_option maxRecDepth 10000 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a266790.main := by
+  have r (k : ℕ) : (a (k + 13) : ℤ) = 10 * a (k + 12) + a (k + 11) - 10 * a (k + 10) := by
+    rw [a_succ, a_succ (k + 10), center (k + 13) (by omega), center (k + 11) (by omega),
+      show (k + 13) % 2 = (k + 11) % 2 by omega]
+    push_cast
+    ring
+  refine ⟨closed_form, ?_⟩
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, -eq_intCast, r] <;> first | ring1 | simp [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12]
