@@ -141,30 +141,16 @@ lemma small : term 0 = 0 ∧ term 1 = 0 ∧ term 2 = 0 ∧ term 3 = 0 ∧ term 4
     term 5 = 0 ∧ term 6 = 0 ∧ term 7 = 1 ∧ term 8 = 1 ∧ term 9 = 3 := by
   decide +kernel
 
-lemma poly_eq : ((1-X)^3*(1+X)^2*(1+X^2)*(1+X+X^2) : PowerSeries ℚ) =
-    1 - X^2 - X^3 - X^4 + X^5 + X^6 + X^7 - X^9 := by ring
-
 lemma gf : ((1-X)^3*(1+X)^2*(1+X^2)*(1+X+X^2))*series =
     (X^7*(1+X+2*X^2) : PowerSeries ℚ) := by
-  rw [poly_eq, show (X^7*(1+X+2*X^2) : PowerSeries ℚ) = X^7 + X^8 + X^9 + X^9 by ring]
-  ext n
-  simp only [sub_mul, add_mul, one_mul, map_sub, map_add, coeff_X_pow_mul', series, coeff_mk,
-    coeff_X_pow]
-  obtain ⟨s0, s1, s2, s3, s4, s5, s6, s7, s8, s9⟩ := small
-  by_cases hn : 10 ≤ n
-  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 10 := ⟨n - 10, by omega⟩
-    have h := recur k
-    have h' : ((term (k+10) : ℚ) + term (k+5) + term (k+4) + term (k+3)) =
-        term (k+8) + term (k+7) + term (k+6) + term (k+1) := by exact_mod_cast h
-    simp only [show 2 ≤ k+10 by omega, show 3 ≤ k+10 by omega, show 4 ≤ k+10 by omega,
-      show 5 ≤ k+10 by omega, show 6 ≤ k+10 by omega, show 7 ≤ k+10 by omega,
-      show 9 ≤ k+10 by omega, if_true, show k+10 ≠ 7 by omega, show k+10 ≠ 8 by omega,
-      show k+10 ≠ 9 by omega, if_false,
-      show k+10-2 = k+8 by omega, show k+10-3 = k+7 by omega, show k+10-4 = k+6 by omega,
-      show k+10-5 = k+5 by omega, show k+10-6 = k+4 by omega, show k+10-7 = k+3 by omega,
-      show k+10-9 = k+1 by omega]
+  have r (k : ℕ) : (term (k + 10) : ℚ) = term (k + 8) + term (k + 7) + term (k + 6) + term (k + 1) - term (k + 5) - term (k + 4) - term (k + 3) := by
+    have h := congrArg (Nat.cast : ℕ → ℚ) (recur k)
+    push_cast at h
     linarith
-  · interval_cases n <;> simp [s0, s1, s2, s3, s4, s5, s6, s7, s8, s9] <;> norm_num
+  obtain ⟨s0, s1, s2, s3, s4, s5, s6, s7, s8, s9⟩ := small
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, series, r, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9] <;> ring
 
 end OMA.P_a325695
 
