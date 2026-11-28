@@ -34,51 +34,23 @@ lemma reduce (n k : ℕ) (hk : k ≤ n) : T n k = (n.choose k : ℤ) *
   rw [show n - (k + t) = n - k - t by omega, show k + t + 1 = k + t + 1 from rfl]
   linear_combination ((-1 : ℤ) ^ (n - k - t) * (2 ^ (k + t + 1) - 1)) * hc'
 
-lemma alt_two (m : ℕ) : ∑ t ∈ Finset.range (m + 1), (-1 : ℤ) ^ (m - t) * (m.choose t : ℤ) * 2 ^ t
-    = 1 := by
-  calc ∑ t ∈ Finset.range (m + 1), (-1 : ℤ) ^ (m - t) * (m.choose t : ℤ) * 2 ^ t
-      = ∑ t ∈ Finset.range (m + 1), (2 : ℤ) ^ t * (-1) ^ (m - t) * (m.choose t : ℤ) := by
-        apply Finset.sum_congr rfl
-        intro t _
-        ring
-    _ = ((2 : ℤ) + -1) ^ m := (add_pow (2 : ℤ) (-1) m).symm
-    _ = 1 := by norm_num
-
-lemma alt_one (m : ℕ) : ∑ t ∈ Finset.range (m + 1), (-1 : ℤ) ^ (m - t) * (m.choose t : ℤ)
-    = if m = 0 then 1 else 0 := by
-  calc ∑ t ∈ Finset.range (m + 1), (-1 : ℤ) ^ (m - t) * (m.choose t : ℤ)
-      = ∑ t ∈ Finset.range (m + 1), (1 : ℤ) ^ t * (-1) ^ (m - t) * (m.choose t : ℤ) := by
-        apply Finset.sum_congr rfl
-        intro t _
-        ring
-    _ = ((1 : ℤ) + -1) ^ m := (add_pow (1 : ℤ) (-1) m).symm
-    _ = if m = 0 then 1 else 0 := by
-        split_ifs with h
-        · subst h
-          simp
-        · norm_num [zero_pow h]
-
 lemma solve : ∀ n k : ℕ, k ≤ n →
     T n k = if k < n then 2 ^ (k + 1) * (n.choose k : ℤ) else 2 ^ (n + 1) - 1 := by
   intro n k hk
   rw [reduce n k hk]
-  have hsplit : ∑ t ∈ Finset.range (n - k + 1), (-1 : ℤ) ^ (n - k - t) *
-      ((n - k).choose t : ℤ) * (2 ^ (k + t + 1) - 1) =
-      2 ^ (k + 1) * ∑ t ∈ Finset.range (n - k + 1), (-1 : ℤ) ^ (n - k - t) *
-        ((n - k).choose t : ℤ) * 2 ^ t -
-      ∑ t ∈ Finset.range (n - k + 1), (-1 : ℤ) ^ (n - k - t) * ((n - k).choose t : ℤ) := by
-    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
-    intro t _
+  have alt (x : ℤ) : ∑ t ∈ Finset.range (n - k + 1),
+      (-1 : ℤ) ^ (n - k - t) * ((n - k).choose t : ℤ) * x ^ t = (x - 1) ^ (n - k) := by
+    rw [sub_eq_add_neg, add_pow]
+    exact Finset.sum_congr rfl fun t _ => by ring
+  have e : ∑ t ∈ Finset.range (n - k + 1), (-1 : ℤ) ^ (n - k - t) * ((n - k).choose t : ℤ) *
+      (2 ^ (k + t + 1) - 1) = 2 ^ (k + 1) * (2 - 1) ^ (n - k) - (1 - 1) ^ (n - k) := by
+    rw [← alt, ← alt, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun t _ => by ring
+  rw [e]
+  rcases hk.lt_or_eq with h | rfl
+  · simp [h, (Nat.sub_pos_of_lt h).ne']
     ring
-  rw [hsplit, alt_two, alt_one]
-  split_ifs with h1 h2 h2
-  · omega
-  · obtain rfl : k = n := by omega
-    simp
-  · ring
-  · omega
-
+  · simp
 end OMA.P_oeis_a134347
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a134347.main := OMA.P_oeis_a134347.solve
