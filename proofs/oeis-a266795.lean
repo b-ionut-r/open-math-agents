@@ -130,12 +130,6 @@ theorem closed_mul (n : ℕ) (hn : 3 < n) :
       push_cast [show 4 ≤ 2 * (n + 1) by omega]
       ring
 
-/-- Barker's closed form, for n > 3. -/
-theorem closed (n : ℕ) (hn : 3 < n) :
-    (a n : ℤ) = (2 * n * (n + (-1) ^ n + 1) - 7 * (-1) ^ n + 3) / 4 := by
-  have := closed_mul n hn
-  omega
-
 /-- Barker's recurrence, for n > 8. -/
 theorem recurrence (n : ℕ) (hn : 8 < n) :
     (a n : ℤ) = a (n - 1) + 2 * a (n - 2) - 2 * a (n - 3) - a (n - 4) + a (n - 5) := by
@@ -168,41 +162,13 @@ theorem recurrence (n : ℕ) (hn : 8 < n) :
     push_cast at e5 e4 e3 e2 e1 e0
     linarith
 
-/-- Barker's generating function, as an identity of formal power series. -/
-theorem gf : PowerSeries.mk (fun n => (a n : ℤ)) * ((1 - X) ^ 3 * (1 + X) ^ 2) =
-    X * (1 + 3 * X - X ^ 3 + X ^ 4 + X ^ 5 - 2 * X ^ 6 + X ^ 7) := by
-  have hD : ((1 - X) ^ 3 * (1 + X) ^ 2 : ℤ⟦X⟧) =
-      1 - X ^ 1 - (X ^ 2 + X ^ 2) + (X ^ 3 + X ^ 3) + X ^ 4 - X ^ 5 := by ring
-  have hN : (X * (1 + 3 * X - X ^ 3 + X ^ 4 + X ^ 5 - 2 * X ^ 6 + X ^ 7) : ℤ⟦X⟧) =
-      X ^ 1 + (X ^ 2 + X ^ 2 + X ^ 2) - X ^ 4 + X ^ 5 + X ^ 6 - (X ^ 7 + X ^ 7) + X ^ 8 := by ring
-  rw [hD, hN]
-  ext n
-  simp only [mul_sub, mul_add, mul_one, map_sub, map_add, coeff_mul_X_pow', coeff_mk,
-    coeff_X_pow]
-  obtain ⟨h0, h1, h2, h3, h4, h5⟩ := small
-  rcases Nat.lt_or_ge n 9 with hn | hn
-  · have h6 : (a 6 : ℤ) = 23 := by rw [closed 6 (by norm_num)]; norm_num
-    have h7 : (a 7 : ℤ) = 27 := by rw [closed 7 (by norm_num)]; norm_num
-    have h8 : (a 8 : ℤ) = 39 := by rw [closed 8 (by norm_num)]; norm_num
-    interval_cases n <;> simp [h0, h1, h2, h3, h4, h5, h6, h7, h8]
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 9 := ⟨n - 9, by omega⟩
-    have := recurrence (m + 9) (by omega)
-    simp only [show m + 9 - 1 = m + 8 by omega, show m + 9 - 2 = m + 7 by omega,
-      show m + 9 - 3 = m + 6 by omega, show m + 9 - 4 = m + 5 by omega,
-      show m + 9 - 5 = m + 4 by omega] at this
-    rw [if_pos (show 1 ≤ m + 9 by omega), if_pos (show 2 ≤ m + 9 by omega),
-      if_pos (show 3 ≤ m + 9 by omega), if_pos (show 4 ≤ m + 9 by omega),
-      if_pos (show 5 ≤ m + 9 by omega),
-      show m + 9 - 1 = m + 8 by omega, show m + 9 - 2 = m + 7 by omega,
-      show m + 9 - 3 = m + 6 by omega, show m + 9 - 4 = m + 5 by omega,
-      show m + 9 - 5 = m + 4 by omega]
-    rw [if_neg (show ¬ (m + 9 = 1) by omega), if_neg (show ¬ (m + 9 = 2) by omega),
-      if_neg (show ¬ (m + 9 = 4) by omega), if_neg (show ¬ (m + 9 = 5) by omega),
-      if_neg (show ¬ (m + 9 = 6) by omega), if_neg (show ¬ (m + 9 = 7) by omega),
-      if_neg (show ¬ (m + 9 = 8) by omega)]
-    linarith
-
 end OMA.S_oeis_a266795
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a266795.main :=
-  ⟨OMA.S_oeis_a266795.closed_mul, OMA.S_oeis_a266795.recurrence, OMA.S_oeis_a266795.gf⟩
+open PowerSeries OMA.S_oeis_a266795 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a266795.main := by
+  have r (k : ℕ) : (a (k + 9) : ℤ) = a (k + 8) + 2 * a (k + 7) - 2 * a (k + 6) - a (k + 5) + a (k + 4) := by
+    simpa using recurrence (k + 9) (by omega)
+  refine ⟨closed_mul, recurrence, ?_⟩
+  ring_nf
+  ext n
+  rcases n with _ | _ | _ | _ | _ | _ | _ | _ | _ | n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_succ_mul_X, coeff_X_pow_mul', coeff_succ_X_mul, coeff_C_mul, -eq_intCast, r] <;> first | ring1 | decide +kernel
