@@ -248,5 +248,14 @@ theorem solve (k n : ℕ) (hk : 4 ≤ k) (hn : 2 ≤ n) :
 end OMAProofLayer
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R5.H1 := by
-  intro freeLayer k n hk hn
-  exact OMAProofLayer.solve k n hk hn
+  intro k n hk hn
+  refine (OMAProofLayer.solve k n hk hn).trans ?_
+  dsimp only
+  refine Finset.card_le_card_of_injOn (fun S : Finset ℕ => (S : Set ℕ)) ?_ ?_
+  · intro S hS
+    simp only [Finset.mem_coe, Finset.mem_filter] at hS ⊢
+    refine ⟨?_, hS.2⟩
+    simp only [bind_pure_comp, Finset.fmap_def, Finset.mem_image]
+    exact ⟨S, hS.1, rfl⟩
+  · intro S _ T _ h
+    exact Finset.coe_injective h
