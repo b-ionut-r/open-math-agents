@@ -63,6 +63,18 @@ lemma dyadicW {α : Type*} (W : Finset α) (f : α → ℕ) (lo K : ℕ) (hlo : 
     _ ≤ K * ∑ p ∈ W.filter (fun p => g p = j), f p := hle
     _ ≤ _ := Nat.mul_le_mul_left _ this
 
+lemma finish (c0 n D w : ℝ) (hc0 : 0 < c0) (hn : 0 ≤ n) (hD : 0 < D) (h3 : 3 * D ≤ n)
+    (hWD : c0 * n ^ 2 ≤ w * D) : c0 * n ≤ w := by
+  have hcn0 : 0 ≤ c0 * n := mul_nonneg hc0.le hn
+  have hDn : D ≤ n / 3 := by linarith
+  have h1 : c0 * n * D ≤ c0 * n * (n / 3) := mul_le_mul_of_nonneg_left hDn hcn0
+  have h2 : c0 * n * (n / 3) ≤ c0 * n ^ 2 := by
+    have e : c0 * n * (n / 3) = (c0 * n ^ 2) / 3 := by ring
+    have : 0 ≤ c0 * n ^ 2 := mul_nonneg hc0.le (sq_nonneg n)
+    linarith
+  have h3 : c0 * n * D ≤ w * D := by linarith
+  exact le_of_mul_le_mul_right h3 hD
+
 theorem main : OMA.R_Erdos101_erdos_101_R8_H2_R2.H1 := by
   intro ε hε
   set K : ℕ := ⌈1 / ε⌉₊ with hK
@@ -173,16 +185,9 @@ theorem main : OMA.R_Erdos101_erdos_101_R8_H2_R2.H1 := by
     rw [hD]; exact_mod_cast Nat.le_mul_of_pos_right lo (by positivity)
   have hεn : (0 : ℝ) < ε * n := by positivity
   have hDpos : (0 : ℝ) < D := lt_of_lt_of_le hεn (hloR.trans hDlo)
+  clear_value c0
   refine ⟨W, D, (Finset.filter_subset _ _).trans (Finset.filter_subset _ _), ?_, ?_, h3D, hWDc, ?_⟩
-  · have hcn0 : 0 ≤ c0 * n := by positivity
-    have hDn : (D : ℝ) ≤ n / 3 := by linarith
-    have h1 : c0 * n * D ≤ c0 * n * (n / 3) := mul_le_mul_of_nonneg_left hDn hcn0
-    have h2 : c0 * n * (n / 3) ≤ c0 * n ^ 2 := by
-      have e : c0 * n * (n / 3) = (c0 * n ^ 2) / 3 := by ring
-      have : 0 ≤ c0 * (n : ℝ) ^ 2 := by positivity
-      linarith
-    have h3 : c0 * n * D ≤ W.card * D := by linarith
-    exact le_of_mul_le_mul_right h3 hDpos
+  · exact finish c0 n D W.card hc0pos hn0 hDpos h3DR hWDc
   · have := mul_le_mul_of_nonneg_right hc0ε hn0
     linarith
   · intro p hp
