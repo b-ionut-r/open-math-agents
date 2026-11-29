@@ -1,6 +1,5 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R5
 import Mathlib
-import FormalConjectures.ErdosProblems.«142»
 
 open Erdos142
 
